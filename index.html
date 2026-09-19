@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>zdxying · 计算力学与高性能计算开发者</title>
-  <meta name="description" content="zdxying 的个人主页 —— 计算力学 / 高性能计算方向开发者，格子玻尔兹曼流体模拟框架 FreeLB 的作者。">
+  <meta name="description" content="zdxying 的个人主页 —— 计算力学 / 高性能计算方向开发者，通用 LBM 流体模拟软件 FreeLB 的独立设计与开发者。">
   <meta property="og:title" content="zdxying · 个人主页">
   <meta property="og:description" content="计算力学 / 高性能计算方向开发者，FreeLB 作者。">
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/113218261?v=4">
@@ -21,6 +21,7 @@
         <a href="#about">关于</a>
         <a href="#projects">项目</a>
         <a href="#skills">技能</a>
+        <a href="en/index.html" class="lang-switch" hreflang="en">EN</a>
         <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="nav-gh">
           <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
           GitHub
@@ -36,7 +37,7 @@
         <p class="hero-hello">你好，我是</p>
         <h1 class="hero-name">zdxying</h1>
         <p class="hero-tagline"><span id="typewriter"></span><span class="caret">|</span></p>
-        <p class="hero-desc">关注计算力学与高性能计算，用代码探索流体世界的数值解。</p>
+        <p class="hero-desc">独立设计与开发通用 LBM 流体模拟软件 FreeLB，覆盖从网格前处理、并行求解器到性能优化的完整链路。</p>
         <div class="hero-actions">
           <a href="#projects" class="btn btn-primary">查看项目</a>
           <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="btn btn-ghost">GitHub 主页 →</a>
@@ -72,7 +73,7 @@
       </div>
       <div class="stat">
         <span class="stat-num" id="stat-stars">7</span>
-        <span class="stat-label">FreeLB Stars</span>
+        <span class="stat-label">累计 Stars</span>
       </div>
       <div class="stat">
         <span class="stat-num">C++</span>
@@ -80,7 +81,7 @@
       </div>
       <div class="stat">
         <span class="stat-num">3</span>
-        <span class="stat-label">并行框架 CUDA/MPI/OpenMP</span>
+        <span class="stat-label">并行后端 OpenMP/MPI/CUDA</span>
       </div>
     </div>
   </section>
@@ -92,7 +93,7 @@
       <div class="about-grid">
         <div class="about-text reveal">
           <p>我是 <strong>zdxying</strong>，一名关注<strong>计算力学</strong>与<strong>高性能计算</strong>方向的开发者。</p>
-          <p>目前主要开发并维护 <strong>FreeLB</strong>（Freely Coupled Lattice Boltzmann Code）—— 一个基于 C++ 的自由耦合格子玻尔兹曼流体模拟框架，支持 CUDA / MPI / OpenMP 多级并行，可用于研究非牛顿流体等复杂流体问题的数值模拟。</p>
+          <p>我独立设计并开发了 <strong>FreeLB</strong>（Freely Coupled Lattice Boltzmann Code）—— 一个基于 C++ 的通用格子玻尔兹曼流体模拟软件：从几何与网格生成、自适应加密的前处理，到并行求解器核心，再到性能优化，覆盖完整的软件链路，支持 CUDA / MPI / OpenMP 多级并行，可用于研究非牛顿流体等复杂流体问题。</p>
           <p>我相信清晰、可复现的科学计算软件能加速研究。欢迎在 GitHub 上与我交流、提 Issue 或一起贡献代码。</p>
         </div>
         <div class="about-side reveal">
@@ -112,18 +113,20 @@
   <section class="section section-alt" id="projects">
     <div class="section-inner">
       <h2 class="section-title reveal">// 项目</h2>
-      <p class="section-sub reveal">以下卡片由 GitHub API 实时拉取，加载失败时展示本地缓存信息。</p>
-      <div class="projects-grid" id="projects-grid">
-        <!-- 静态兜底卡片，JS 加载成功后会被动态数据替换 -->
-        <article class="project-card reveal">
-          <div class="project-head">
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>
+
+      <!-- 重点项目：FreeLB -->
+      <article class="featured-card reveal">
+        <div class="featured-head">
+          <div class="featured-title-row">
+            <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>
             <h3>FreeLB</h3>
+            <span class="featured-badge">重点项目</span>
           </div>
-          <p class="project-desc">Freely Coupled Lattice Boltzmann Code —— 自由耦合格子玻尔兹曼流体模拟框架。</p>
+          <p class="featured-role">通用 LBM 流体模拟软件 · 独立设计与开发</p>
+          <p class="featured-desc">一个覆盖完整链路的通用格子玻尔兹曼模拟软件：前处理（几何与网格生成、自适应加密）、求解器核心（并行计算框架与物理模型）到性能优化。</p>
           <div class="project-topics">
             <span class="topic">cuda</span><span class="topic">mpi</span><span class="topic">openmp</span>
-            <span class="topic">lattice-boltzmann</span><span class="topic">fluid-simulation</span>
+            <span class="topic">lattice-boltzmann</span><span class="topic">fluid-simulation</span><span class="topic">hpc</span>
           </div>
           <div class="project-meta">
             <span class="lang"><span class="lang-dot" style="background:#f34b7d"></span>C++</span>
@@ -131,7 +134,30 @@
             <span class="meta-item">GPL-3.0</span>
           </div>
           <a class="project-link" href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">前往仓库 →</a>
-        </article>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>01 / 全链路软件架构</h4>
+            <p>独立完成整条软件链路的设计与开发：从几何与网格生成、自适应加密的前处理，到并行求解器核心，再到性能优化。</p>
+          </div>
+          <div class="feature-item">
+            <h4>02 / 通用并行框架</h4>
+            <p>单一框架无缝对接 OpenMP、MPI 与 CUDA：内存池管理 MPI 通信缓冲区、实现通信-计算重叠，配合 RCB 负载均衡，在复杂几何下仍能支撑大规模并行计算。</p>
+          </div>
+          <div class="feature-item">
+            <h4>03 / 零开销可扩展架构</h4>
+            <p>统一的物理模型接口通过模板在编译期声明式组装模型组件；扩展新模型只需实现一个格子算子，零运行时开销，同一套代码无缝运行于三种并行架构。</p>
+          </div>
+          <div class="feature-item">
+            <h4>04 / 极致性能工程</h4>
+            <p>为分布函数设计逻辑分段、物理内存连续的 SoA 数据结构，消除传统实现每步 O(N×q) 的数据复制；自研源到源编译器在编译期生成完全展开的优化代码。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 其他仓库：GitHub API 动态渲染 -->
+      <div class="projects-grid" id="projects-grid">
+        <p class="projects-empty">更多项目开发中，敬请期待。</p>
       </div>
       <p class="projects-more reveal">
         <a href="https://github.com/zdxying?tab=repositories" target="_blank" rel="noopener">在 GitHub 查看全部仓库 →</a>
@@ -166,7 +192,7 @@
         <div class="skill-group reveal">
           <h3>工具与平台</h3>
           <div class="chips">
-            <span class="chip">Linux</span><span class="chip">Git</span><span class="chip">GitHub Actions</span><span class="chip">LaTeX</span>
+            <span class="chip">Linux</span><span class="chip">Git</span><span class="chip">源到源编译器设计</span><span class="chip">LaTeX</span>
           </div>
         </div>
       </div>
@@ -180,6 +206,8 @@
         <a href="https://github.com/zdxying" target="_blank" rel="noopener">GitHub</a>
         <span class="footer-sep">·</span>
         <a href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">FreeLB</a>
+        <span class="footer-sep">·</span>
+        <a href="en/index.html" hreflang="en">English</a>
       </div>
       <p class="footer-note">© 2026 zdxying · Hosted on GitHub Pages</p>
     </div>

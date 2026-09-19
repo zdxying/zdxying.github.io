@@ -1,14 +1,26 @@
 /* ============ zdxying.github.io ============ */
 
+/* ---------- 语言检测（<html lang>） ---------- */
+const LANG = (document.documentElement.lang || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+const I18N = {
+  zh: { updated: '更新于 ', totalStars: '累计 Stars', empty: '更多项目开发中，敬请期待。' },
+  en: { updated: 'Updated ', totalStars: 'Total Stars', empty: 'More projects in the works — stay tuned.' }
+}[LANG];
+
 /* ---------- 打字机效果 ---------- */
 (function typewriter() {
   const el = document.getElementById('typewriter');
   if (!el) return;
-  const phrases = [
+  const phrases = LANG === 'zh' ? [
     '计算力学 / CFD 开发者',
     '高性能计算 · HPC',
     'C++ · CUDA · MPI · OpenMP',
-    'FreeLB 框架作者'
+    'FreeLB 软件作者'
+  ] : [
+    'Computational Mechanics / CFD',
+    'High-Performance Computing',
+    'C++ · CUDA · MPI · OpenMP',
+    'Author of FreeLB'
   ];
   let pi = 0, ci = 0, deleting = false;
 
@@ -82,14 +94,14 @@
           '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>' +
           '<h3>' + esc(repo.name) + '</h3>' +
         '</div>' +
-        '<p class="project-desc">' + esc(repo.description || '（暂无描述）') + '</p>' +
+        '<p class="project-desc">' + esc(repo.description || '') + '</p>' +
         (topics ? '<div class="project-topics">' + topics + '</div>' : '') +
         '<div class="project-meta">' +
           '<span class="lang"><span class="lang-dot" style="background:' + color + '"></span>' + esc(lang) + '</span>' +
           (stars ? '<span class="meta-item">' + stars + '</span>' : '') +
-          '<span class="meta-item">更新于 ' + updated + '</span>' +
+          '<span class="meta-item">' + I18N.updated + updated + '</span>' +
         '</div>' +
-        '<a class="project-link" href="' + repo.html_url + '" target="_blank" rel="noopener">前往仓库 →</a>' +
+        '<a class="project-link" href="' + repo.html_url + '" target="_blank" rel="noopener">' + (LANG === 'zh' ? '前往仓库 →' : 'Visit repository →') + '</a>' +
       '</article>'
     );
   }
@@ -97,8 +109,9 @@
   function renderRepos(repos) {
     const grid = document.getElementById('projects-grid');
     if (!grid || !Array.isArray(repos)) return;
+    /* FreeLB 已有独立的重点展示卡片，动态区只渲染其余仓库 */
     const list = repos
-      .filter(r => !r.fork && !r.archived)
+      .filter(r => r.name !== 'FreeLB' && !r.fork && !r.archived)
       .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at));
     if (!list.length) return;
     grid.innerHTML = list.map(cardHTML).join('');
@@ -122,11 +135,11 @@
       const starsStat = document.getElementById('stat-stars');
       if (starsStat && starTotal > 0) {
         starsStat.textContent = starTotal;
-        starsStat.parentElement.querySelector('.stat-label').textContent = '累计 Stars';
+        starsStat.parentElement.querySelector('.stat-label').textContent = I18N.totalStars;
       }
       renderRepos(repos);
     } catch (e) {
-      /* 静默失败：保留页面内预置的静态兜底卡片 */
+      /* 静默失败：FreeLB 重点卡片为静态内容不受影响；动态区保留占位提示 */
     }
   }
 
