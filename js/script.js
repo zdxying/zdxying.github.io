@@ -1,0 +1,138 @@
+/* ============ zdxying.github.io ============ */
+
+/* ---------- 打字机效果 ---------- */
+(function typewriter() {
+  const el = document.getElementById('typewriter');
+  if (!el) return;
+  const phrases = [
+    '计算力学 / CFD 开发者',
+    '高性能计算 · HPC',
+    'C++ · CUDA · MPI · OpenMP',
+    'FreeLB 框架作者'
+  ];
+  let pi = 0, ci = 0, deleting = false;
+
+  function tick() {
+    const text = phrases[pi];
+    ci += deleting ? -1 : 1;
+    el.textContent = text.slice(0, ci);
+    let delay = deleting ? 45 : 110;
+    if (!deleting && ci === text.length) { delay = 1800; deleting = true; }
+    else if (deleting && ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; delay = 350; }
+    setTimeout(tick, delay);
+  }
+  tick();
+})();
+
+/* ---------- 导航滚动态 ---------- */
+(function navScroll() {
+  const nav = document.getElementById('nav');
+  if (!nav) return;
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 10);
+  }, { passive: true });
+})();
+
+/* ---------- 滚动淡入 ---------- */
+(function revealOnScroll() {
+  const items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  items.forEach(el => io.observe(el));
+})();
+
+/* ---------- GitHub 数据动态加载 ---------- */
+(function githubData() {
+  const USER = 'zdxying';
+  const GITHUB_API = 'https://api.github.com';
+
+  const langColors = {
+    'C++': '#f34b7d', 'C': '#555555', 'Python': '#3572A5',
+    'CMake': '#DA3434', 'Shell': '#89e051', 'HTML': '#e34c26',
+    'CSS': '#563d7c', 'JavaScript': '#f1e05a', 'TypeScript': '#3178c6',
+    'Fortran': '#4d41b1', 'MATLAB': '#e16737', 'Jupyter Notebook': '#DA5B0B'
+  };
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : String(str);
+    return d.innerHTML;
+  }
+
+  function cardHTML(repo) {
+    const lang = repo.language || 'Code';
+    const color = langColors[lang] || '#8b949e';
+    const topics = (repo.topics || []).slice(0, 4)
+      .map(t => '<span class="topic">' + esc(t) + '</span>').join('');
+    const stars = repo.stargazers_count > 0 ? '★ ' + repo.stargazers_count : '';
+    const updated = new Date(repo.updated_at).toISOString().slice(0, 10);
+    return (
+      '<article class="project-card reveal visible">' +
+        '<div class="project-head">' +
+          '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>' +
+          '<h3>' + esc(repo.name) + '</h3>' +
+        '</div>' +
+        '<p class="project-desc">' + esc(repo.description || '（暂无描述）') + '</p>' +
+        (topics ? '<div class="project-topics">' + topics + '</div>' : '') +
+        '<div class="project-meta">' +
+          '<span class="lang"><span class="lang-dot" style="background:' + color + '"></span>' + esc(lang) + '</span>' +
+          (stars ? '<span class="meta-item">' + stars + '</span>' : '') +
+          '<span class="meta-item">更新于 ' + updated + '</span>' +
+        '</div>' +
+        '<a class="project-link" href="' + repo.html_url + '" target="_blank" rel="noopener">前往仓库 →</a>' +
+      '</article>'
+    );
+  }
+
+  function renderRepos(repos) {
+    const grid = document.getElementById('projects-grid');
+    if (!grid || !Array.isArray(repos)) return;
+    const list = repos
+      .filter(r => !r.fork && !r.archived)
+      .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at));
+    if (!list.length) return;
+    grid.innerHTML = list.map(cardHTML).join('');
+  }
+
+  async function load() {
+    try {
+      const [userRes, reposRes] = await Promise.all([
+        fetch(GITHUB_API + '/users/' + USER),
+        fetch(GITHUB_API + '/users/' + USER + '/repos?sort=pushed&per_page=12')
+      ]);
+      if (!userRes.ok || !reposRes.ok) return;
+      const user = await userRes.json();
+      const repos = await reposRes.json();
+
+      const reposStat = document.getElementById('stat-repos');
+      if (reposStat && typeof user.public_repos === 'number') {
+        reposStat.textContent = user.public_repos;
+      }
+      const starTotal = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+      const starsStat = document.getElementById('stat-stars');
+      if (starsStat && starTotal > 0) {
+        starsStat.textContent = starTotal;
+        starsStat.parentElement.querySelector('.stat-label').textContent = '累计 Stars';
+      }
+      renderRepos(repos);
+    } catch (e) {
+      /* 静默失败：保留页面内预置的静态兜底卡片 */
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', load);
+  } else {
+    load();
+  }
+})();

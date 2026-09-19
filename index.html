@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zdxying · 计算力学与高性能计算开发者</title>
+  <meta name="description" content="zdxying 的个人主页 —— 计算力学 / 高性能计算方向开发者，格子玻尔兹曼流体模拟框架 FreeLB 的作者。">
+  <meta property="og:title" content="zdxying · 个人主页">
+  <meta property="og:description" content="计算力学 / 高性能计算方向开发者，FreeLB 作者。">
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/113218261?v=4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0d14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' fill='%2358a6ff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">&gt;_ zdxying</a>
+      <div class="nav-links">
+        <a href="#about">关于</a>
+        <a href="#projects">项目</a>
+        <a href="#skills">技能</a>
+        <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="nav-gh">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero 首屏 -->
+  <header class="hero" id="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="hero-hello">你好，我是</p>
+        <h1 class="hero-name">zdxying</h1>
+        <p class="hero-tagline"><span id="typewriter"></span><span class="caret">|</span></p>
+        <p class="hero-desc">关注计算力学与高性能计算，用代码探索流体世界的数值解。</p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">查看项目</a>
+          <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="btn btn-ghost">GitHub 主页 →</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img class="avatar" src="https://avatars.githubusercontent.com/u/113218261?v=4" alt="zdxying 的 GitHub 头像" width="160" height="160">
+        <div class="terminal" aria-hidden="true">
+          <div class="terminal-bar">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <span class="terminal-title">zdxying@dev ~ bash</span>
+          </div>
+          <div class="terminal-body">
+            <p><span class="t-prompt">$</span> whoami</p>
+            <p class="t-out">zdxying</p>
+            <p><span class="t-prompt">$</span> cat focus.txt</p>
+            <p class="t-out">计算力学 · 高性能计算</p>
+            <p><span class="t-prompt">$</span> ls ~/projects</p>
+            <p class="t-out t-green">FreeLB/</p>
+            <p><span class="t-prompt">$</span> <span class="cursor-blink">▊</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 数据统计条 -->
+  <section class="stats" aria-label="GitHub 数据统计">
+    <div class="stats-inner">
+      <div class="stat">
+        <span class="stat-num" id="stat-repos">1</span>
+        <span class="stat-label">公开仓库</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat-stars">7</span>
+        <span class="stat-label">FreeLB Stars</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">C++</span>
+        <span class="stat-label">主要语言</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">并行框架 CUDA/MPI/OpenMP</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 关于我 -->
+  <section class="section" id="about">
+    <div class="section-inner">
+      <h2 class="section-title reveal">// 关于我</h2>
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p>我是 <strong>zdxying</strong>，一名关注<strong>计算力学</strong>与<strong>高性能计算</strong>方向的开发者。</p>
+          <p>目前主要开发并维护 <strong>FreeLB</strong>（Freely Coupled Lattice Boltzmann Code）—— 一个基于 C++ 的自由耦合格子玻尔兹曼流体模拟框架，支持 CUDA / MPI / OpenMP 多级并行，可用于研究非牛顿流体等复杂流体问题的数值模拟。</p>
+          <p>我相信清晰、可复现的科学计算软件能加速研究。欢迎在 GitHub 上与我交流、提 Issue 或一起贡献代码。</p>
+        </div>
+        <div class="about-side reveal">
+          <h3>目前关注</h3>
+          <ul>
+            <li><span class="dot-bullet"></span>格子玻尔兹曼方法（LBM）与流体模拟</li>
+            <li><span class="dot-bullet"></span>GPU 异构并行（CUDA）与集群计算（MPI）</li>
+            <li><span class="dot-bullet"></span>非牛顿流体本构模型</li>
+            <li><span class="dot-bullet"></span>开源科学计算软件工程化</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 项目展示 -->
+  <section class="section section-alt" id="projects">
+    <div class="section-inner">
+      <h2 class="section-title reveal">// 项目</h2>
+      <p class="section-sub reveal">以下卡片由 GitHub API 实时拉取，加载失败时展示本地缓存信息。</p>
+      <div class="projects-grid" id="projects-grid">
+        <!-- 静态兜底卡片，JS 加载成功后会被动态数据替换 -->
+        <article class="project-card reveal">
+          <div class="project-head">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>
+            <h3>FreeLB</h3>
+          </div>
+          <p class="project-desc">Freely Coupled Lattice Boltzmann Code —— 自由耦合格子玻尔兹曼流体模拟框架。</p>
+          <div class="project-topics">
+            <span class="topic">cuda</span><span class="topic">mpi</span><span class="topic">openmp</span>
+            <span class="topic">lattice-boltzmann</span><span class="topic">fluid-simulation</span>
+          </div>
+          <div class="project-meta">
+            <span class="lang"><span class="lang-dot" style="background:#f34b7d"></span>C++</span>
+            <span class="meta-item">★ 7</span>
+            <span class="meta-item">GPL-3.0</span>
+          </div>
+          <a class="project-link" href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">前往仓库 →</a>
+        </article>
+      </div>
+      <p class="projects-more reveal">
+        <a href="https://github.com/zdxying?tab=repositories" target="_blank" rel="noopener">在 GitHub 查看全部仓库 →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 技能栈 -->
+  <section class="section" id="skills">
+    <div class="section-inner">
+      <h2 class="section-title reveal">// 技能栈</h2>
+      <div class="skills-grid">
+        <div class="skill-group reveal">
+          <h3>编程语言</h3>
+          <div class="chips">
+            <span class="chip">C++</span><span class="chip">C</span><span class="chip">Python</span><span class="chip">CMake</span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3>并行与加速</h3>
+          <div class="chips">
+            <span class="chip">CUDA</span><span class="chip">MPI</span><span class="chip">OpenMP</span><span class="chip">HPC 集群</span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3>专业领域</h3>
+          <div class="chips">
+            <span class="chip">格子玻尔兹曼方法 LBM</span><span class="chip">计算流体力学 CFD</span>
+            <span class="chip">非牛顿流体</span><span class="chip">元胞自动机</span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3>工具与平台</h3>
+          <div class="chips">
+            <span class="chip">Linux</span><span class="chip">Git</span><span class="chip">GitHub Actions</span><span class="chip">LaTeX</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="https://github.com/zdxying" target="_blank" rel="noopener">GitHub</a>
+        <span class="footer-sep">·</span>
+        <a href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">FreeLB</a>
+      </div>
+      <p class="footer-note">© 2026 zdxying · Hosted on GitHub Pages</p>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
