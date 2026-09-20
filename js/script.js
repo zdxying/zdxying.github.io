@@ -109,9 +109,9 @@ const I18N = {
   function renderRepos(repos) {
     const grid = document.getElementById('projects-grid');
     if (!grid || !Array.isArray(repos)) return;
-    /* FreeLB 已有独立的重点展示卡片，动态区只渲染其余仓库 */
+    /* FreeLB / cse 已有独立的重点展示卡片，动态区只渲染其余仓库 */
     const list = repos
-      .filter(r => r.name !== 'FreeLB' && !r.fork && !r.archived)
+      .filter(r => r.name !== 'FreeLB' && r.name !== 'cse' && !r.fork && !r.archived)
       .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at));
     if (!list.length) return;
     grid.innerHTML = list.map(cardHTML).join('');

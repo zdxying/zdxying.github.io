@@ -19,7 +19,6 @@
     <div class="nav-inner">
       <a href="#hero" class="nav-logo">&gt;_ zdxying</a>
       <div class="nav-links">
-        <a href="#about">关于</a>
         <a href="#projects">项目</a>
         <a href="../index.html" class="lang-switch" hreflang="en">EN</a>
         <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="nav-gh">
@@ -86,17 +85,6 @@
     </div>
   </section>
 
-  <!-- 关于 -->
-  <section class="section" id="about">
-    <div class="section-inner">
-      <h2 class="section-title reveal">// 关于</h2>
-      <div class="about-text reveal">
-        <p>做计算力学和高性能计算，目前主要在做 <strong>FreeLB</strong> —— 一个 C++ 写的通用格子玻尔兹曼流体模拟软件，覆盖网格前处理、并行求解器到性能优化的完整链路，支持 CUDA / MPI / OpenMP。</p>
-        <p class="about-tools">常用：C++ · CUDA · MPI · OpenMP · Linux · Python</p>
-      </div>
-    </div>
-  </section>
-
   <!-- 项目展示 -->
   <section class="section section-alt" id="projects">
     <div class="section-inner">
@@ -139,6 +127,44 @@
           <div class="feature-item">
             <h4>04 / 性能工程</h4>
             <p>为分布函数设计逻辑分段、物理内存连续的 SoA 数据结构，消除传统实现每步 O(N×q) 的数据复制；源到源编译器在编译期生成完全展开的优化代码。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 重点项目：cse -->
+      <article class="featured-card reveal">
+        <div class="featured-head">
+          <div class="featured-title-row">
+            <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5.06 1.663c-.343.758-.717 1.982-.989 3.355-.27 1.36-.466 2.884-.466 4.482 0 1.598.196 3.122.466 4.482.272 1.373.646 2.597.99 3.355a.75.75 0 0 0 1.352-.633c-.296-.657-.64-1.767-.897-3.077-.252-1.28-.436-2.701-.436-4.127 0-1.426.184-2.847.436-4.127.257-1.31.601-2.42.897-3.077a.75.75 0 0 0-1.353-.633Zm9.062 0a.75.75 0 1 0-1.353.633c.296.657.64 1.767.897 3.077.252 1.28.436 2.701.436 4.127 0 1.426-.184 2.847-.436 4.127-.257 1.31-.601 2.42-.897 3.077a.75.75 0 0 0 1.353.633c.343-.758.718-1.982.99-3.355.27-1.36.466-2.884.466-4.482 0-1.598-.196-3.122-.466-4.482-.272-1.373-.647-2.597-.99-3.355Z"/></svg>
+            <h3>cse</h3>
+          </div>
+          <p class="featured-role">源到源 C++ 优化器 · Frontend → DAG IR → Passes → CodeGen</p>
+          <p class="featured-desc">公共子表达式消除工具：对 <code>//@cse</code> 标记区域做循环展开、常量折叠、代数简化与跨语句 CSE —— 为生成优化的格子玻尔兹曼代码而构建。</p>
+          <div class="project-topics">
+            <span class="topic">compiler</span><span class="topic">source-to-source</span><span class="topic">cse</span><span class="topic">code-generation</span>
+          </div>
+          <div class="project-meta">
+            <span class="lang"><span class="lang-dot" style="background:#f34b7d"></span>C++</span>
+            <span class="meta-item">src → src</span>
+          </div>
+          <a class="project-link" href="https://github.com/zdxying/cse" target="_blank" rel="noopener">前往仓库 →</a>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>01 / 编译器流水线</h4>
+            <p>LLVM 风格三阶段设计：词法/语法分析 → 哈希一致性 DAG IR（构建期结构去重，零额外开销）→ 九个 Pass 的优化管线 → C++ 代码生成。</p>
+          </div>
+          <div class="feature-item">
+            <h4>02 / 构造即安全</h4>
+            <p>调用默认视为有副作用，仅只读根的 load 可去重，分支内子表达式不外提，遮蔽变量 alpha-rename —— 保守模式下保持行为等价。</p>
+          </div>
+          <div class="feature-item">
+            <h4>03 / 插件架构</h4>
+            <p>项目专属 Pass 在循环展开后注入，核心不依赖任何项目；FreeLB 即以插件接入 —— lattice 常量解析与 CUDA 注解过滤。</p>
+          </div>
+          <div class="feature-item">
+            <h4>04 / 实测效果</h4>
+            <p>D3Q19 平衡分布函数：较原始循环 228 → 84 FLOPs（−63%），与手写展开版持平；输出经数值校验，最大误差 ~1e-17。</p>
           </div>
         </div>
       </article>
