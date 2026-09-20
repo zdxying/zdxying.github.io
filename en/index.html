@@ -20,7 +20,6 @@
       <div class="nav-links">
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
-        <a href="#skills">Skills</a>
         <a href="../index.html" class="lang-switch" hreflang="zh-CN">中文</a>
         <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="nav-gh">
           <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -90,21 +89,10 @@
   <section class="section" id="about">
     <div class="section-inner">
       <h2 class="section-title reveal">// About</h2>
-      <div class="about-grid">
-        <div class="about-text reveal">
-          <p>I'm <strong>zdxying</strong>, a developer focused on <strong>computational mechanics</strong> and <strong>high-performance computing</strong>.</p>
-          <p>I solely designed and developed <strong>FreeLB</strong> (Freely Coupled Lattice Boltzmann Code) — a general-purpose lattice Boltzmann fluid simulation suite written in C++. It covers the full software stack: geometry &amp; mesh generation with adaptive refinement on the preprocessing side, a parallel solver core in the middle, and deep performance optimization — with multi-level parallelism on CUDA / MPI / OpenMP, applied to complex fluids such as non-Newtonian flows.</p>
-          <p>I believe clear, reproducible scientific software accelerates research. Feel free to reach out on GitHub — issues and contributions are always welcome.</p>
-        </div>
-        <div class="about-side reveal">
-          <h3>Currently into</h3>
-          <ul>
-            <li><span class="dot-bullet"></span>Lattice Boltzmann methods &amp; fluid simulation</li>
-            <li><span class="dot-bullet"></span>GPU computing (CUDA) &amp; cluster computing (MPI)</li>
-            <li><span class="dot-bullet"></span>Non-Newtonian constitutive models</li>
-            <li><span class="dot-bullet"></span>Engineering open-source scientific software</li>
-          </ul>
-        </div>
+      <div class="about-text reveal">
+        <p>I'm zdxying. I work on computational mechanics and high-performance computing.</p>
+        <p>These days I'm mainly working on <strong>FreeLB</strong> — a general-purpose lattice Boltzmann solver in C++ that covers the whole pipeline from geometry &amp; mesh generation with adaptive refinement, through the parallel solver core, to performance optimization. It runs on OpenMP, MPI and CUDA, and is mostly used for simulating complex flows like non-Newtonian fluids.</p>
+        <p class="about-tools">Tools I use: C++ · CUDA · MPI · OpenMP · Linux · Python</p>
       </div>
     </div>
   </section>
@@ -162,40 +150,6 @@
       <p class="projects-more reveal">
         <a href="https://github.com/zdxying?tab=repositories" target="_blank" rel="noopener">View all repositories on GitHub →</a>
       </p>
-    </div>
-  </section>
-
-  <!-- Skills -->
-  <section class="section" id="skills">
-    <div class="section-inner">
-      <h2 class="section-title reveal">// Skills</h2>
-      <div class="skills-grid">
-        <div class="skill-group reveal">
-          <h3>Languages</h3>
-          <div class="chips">
-            <span class="chip">C++</span><span class="chip">C</span><span class="chip">Python</span><span class="chip">CMake</span>
-          </div>
-        </div>
-        <div class="skill-group reveal">
-          <h3>Parallel &amp; Acceleration</h3>
-          <div class="chips">
-            <span class="chip">CUDA</span><span class="chip">MPI</span><span class="chip">OpenMP</span><span class="chip">HPC Clusters</span>
-          </div>
-        </div>
-        <div class="skill-group reveal">
-          <h3>Domains</h3>
-          <div class="chips">
-            <span class="chip">Lattice Boltzmann Methods</span><span class="chip">Computational Fluid Dynamics</span>
-            <span class="chip">Non-Newtonian Fluids</span><span class="chip">Cellular Automata</span>
-          </div>
-        </div>
-        <div class="skill-group reveal">
-          <h3>Tools &amp; Platform</h3>
-          <div class="chips">
-            <span class="chip">Linux</span><span class="chip">Git</span><span class="chip">Source-to-Source Compiler Design</span><span class="chip">LaTeX</span>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 

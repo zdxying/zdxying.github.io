@@ -20,7 +20,6 @@
       <div class="nav-links">
         <a href="#about">关于</a>
         <a href="#projects">项目</a>
-        <a href="#skills">技能</a>
         <a href="en/index.html" class="lang-switch" hreflang="en">EN</a>
         <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="nav-gh">
           <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -90,21 +89,10 @@
   <section class="section" id="about">
     <div class="section-inner">
       <h2 class="section-title reveal">// 关于我</h2>
-      <div class="about-grid">
-        <div class="about-text reveal">
-          <p>我是 <strong>zdxying</strong>，一名关注<strong>计算力学</strong>与<strong>高性能计算</strong>方向的开发者。</p>
-          <p>我独立设计并开发了 <strong>FreeLB</strong>（Freely Coupled Lattice Boltzmann Code）—— 一个基于 C++ 的通用格子玻尔兹曼流体模拟软件：从几何与网格生成、自适应加密的前处理，到并行求解器核心，再到性能优化，覆盖完整的软件链路，支持 CUDA / MPI / OpenMP 多级并行，可用于研究非牛顿流体等复杂流体问题。</p>
-          <p>我相信清晰、可复现的科学计算软件能加速研究。欢迎在 GitHub 上与我交流、提 Issue 或一起贡献代码。</p>
-        </div>
-        <div class="about-side reveal">
-          <h3>目前关注</h3>
-          <ul>
-            <li><span class="dot-bullet"></span>格子玻尔兹曼方法（LBM）与流体模拟</li>
-            <li><span class="dot-bullet"></span>GPU 异构并行（CUDA）与集群计算（MPI）</li>
-            <li><span class="dot-bullet"></span>非牛顿流体本构模型</li>
-            <li><span class="dot-bullet"></span>开源科学计算软件工程化</li>
-          </ul>
-        </div>
+      <div class="about-text reveal">
+        <p>我是 zdxying，做计算力学和高性能计算方向。</p>
+        <p>目前主要在做 <strong>FreeLB</strong> —— 一个 C++ 写的通用格子玻尔兹曼流体模拟软件，覆盖从前处理（几何/网格生成与自适应加密）、并行求解器核心到性能优化的完整链路，支持 CUDA / MPI / OpenMP，主要用来研究非牛顿流体这类复杂流动。</p>
+        <p class="about-tools">常用：C++ · CUDA · MPI · OpenMP · Linux · Python</p>
       </div>
     </div>
   </section>
@@ -162,40 +150,6 @@
       <p class="projects-more reveal">
         <a href="https://github.com/zdxying?tab=repositories" target="_blank" rel="noopener">在 GitHub 查看全部仓库 →</a>
       </p>
-    </div>
-  </section>
-
-  <!-- 技能栈 -->
-  <section class="section" id="skills">
-    <div class="section-inner">
-      <h2 class="section-title reveal">// 技能栈</h2>
-      <div class="skills-grid">
-        <div class="skill-group reveal">
-          <h3>编程语言</h3>
-          <div class="chips">
-            <span class="chip">C++</span><span class="chip">C</span><span class="chip">Python</span><span class="chip">CMake</span>
-          </div>
-        </div>
-        <div class="skill-group reveal">
-          <h3>并行与加速</h3>
-          <div class="chips">
-            <span class="chip">CUDA</span><span class="chip">MPI</span><span class="chip">OpenMP</span><span class="chip">HPC 集群</span>
-          </div>
-        </div>
-        <div class="skill-group reveal">
-          <h3>专业领域</h3>
-          <div class="chips">
-            <span class="chip">格子玻尔兹曼方法 LBM</span><span class="chip">计算流体力学 CFD</span>
-            <span class="chip">非牛顿流体</span><span class="chip">元胞自动机</span>
-          </div>
-        </div>
-        <div class="skill-group reveal">
-          <h3>工具与平台</h3>
-          <div class="chips">
-            <span class="chip">Linux</span><span class="chip">Git</span><span class="chip">源到源编译器设计</span><span class="chip">LaTeX</span>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
