@@ -12,15 +12,15 @@ const I18N = {
   const el = document.getElementById('typewriter');
   if (!el) return;
   const phrases = LANG === 'zh' ? [
-    '计算力学 / CFD 开发者',
+    '计算力学 / CFD',
     '高性能计算 · HPC',
     'C++ · CUDA · MPI · OpenMP',
-    'FreeLB 软件作者'
+    '通用 LBM 求解器 FreeLB'
   ] : [
     'Computational Mechanics / CFD',
     'High-Performance Computing',
     'C++ · CUDA · MPI · OpenMP',
-    'Author of FreeLB'
+    'General-purpose LBM solver: FreeLB'
   ];
   let pi = 0, ci = 0, deleting = false;
 
