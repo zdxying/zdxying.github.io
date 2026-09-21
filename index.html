@@ -129,6 +129,21 @@
             <p>A logically segmented, physically contiguous SoA layout for distribution functions eliminates the O(N×q) per-step data copies of traditional implementations, while a custom source-to-source compiler generates fully unrolled code at compile time.</p>
           </div>
         </div>
+        <div class="arch-gallery reveal">
+          <span class="arch-gallery-label">Architecture</span>
+          <figure class="arch-item">
+            <img src="assets/freelb-pipeline.svg" alt="FreeLB end-to-end pipeline diagram" loading="lazy">
+            <figcaption>F1 · End-to-end pipeline — preprocessing → parallel solver → optimization</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="assets/freelb-parallel.svg" alt="FreeLB parallel framework diagram" loading="lazy">
+            <figcaption>F2 · Parallel framework — one codebase, three backends (OpenMP / MPI / CUDA)</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="assets/freelb-extensibility.svg" alt="FreeLB extensibility architecture diagram" loading="lazy">
+            <figcaption>F3 · Compile-time model assembly — a new model takes one lattice operator</figcaption>
+          </figure>
+        </div>
       </article>
 
       <!-- Featured: cse -->
@@ -166,6 +181,21 @@
             <h4>04 / Measured Impact</h4>
             <p>D3Q19 equilibrium: 228 → 84 FLOPs (−63%) versus the original loop, matching the hand-unrolled reference; outputs verified numerically to ~1e-17 max error.</p>
           </div>
+        </div>
+        <div class="arch-gallery reveal">
+          <span class="arch-gallery-label">Architecture</span>
+          <figure class="arch-item">
+            <img src="assets/cse-pipeline.svg" alt="cse compiler pipeline diagram" loading="lazy">
+            <figcaption>C1 · Three-phase pipeline — frontend → DAG IR → passes → codegen</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="assets/cse-passes.svg" alt="cse optimization pass pipeline diagram" loading="lazy">
+            <figcaption>C2 · Optimization pass pipeline — default order, plugin pass injected after LoopUnroll</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="assets/cse-plugin.svg" alt="cse plugin architecture diagram" loading="lazy">
+            <figcaption>C3 · Plugin architecture — core depends on nothing; FreeLB plugs in</figcaption>
+          </figure>
         </div>
       </article>
 

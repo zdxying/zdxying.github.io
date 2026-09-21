@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 300" width="1040" height="300" role="img">
+  <title>cse — Compiler Pipeline</title>
+  <defs>
+    <marker id="ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#58a6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; }
+    .t-title { fill: #e6edf3; font-size: 15px; font-weight: 700; }
+    .t-item { fill: #8b949e; font-size: 12.5px; }
+    .t-cap { fill: #58a6ff; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+  </style>
+
+  <g>
+    <rect x="30" y="70" width="200" height="160" rx="12" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
+    <text class="mono t-cap" x="130" y="98" text-anchor="middle">FRONTEND</text>
+    <line x1="50" y1="110" x2="210" y2="110" stroke="rgba(255,255,255,0.1)"/>
+    <text class="mono t-item" x="130" y="134" text-anchor="middle">lexer</text>
+    <text class="mono t-item" x="130" y="158" text-anchor="middle">recursive-descent parser</text>
+    <text class="mono t-item" x="130" y="182" text-anchor="middle">AST</text>
+    <text class="mono t-item" x="130" y="210" text-anchor="middle" fill="#58a6ff">//@cse regions</text>
+  </g>
+
+  <line x1="238" y1="150" x2="286" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ca)"/>
+
+  <g>
+    <rect x="294" y="70" width="220" height="160" rx="12" fill="rgba(88,166,255,0.06)" stroke="#58a6ff" stroke-width="1.2"/>
+    <text class="mono t-cap" x="404" y="98" text-anchor="middle">IR</text>
+    <line x1="314" y1="110" x2="494" y2="110" stroke="rgba(255,255,255,0.1)"/>
+    <text class="mono t-item" x="404" y="134" text-anchor="middle">DAG-based nodes</text>
+    <text class="mono t-item" x="404" y="158" text-anchor="middle">hash-consed</text>
+    <text class="mono t-item" x="404" y="182" text-anchor="middle">structural dedup at build</text>
+    <text class="mono t-item" x="404" y="210" text-anchor="middle" fill="#58a6ff">zero extra cost</text>
+  </g>
+
+  <line x1="522" y1="150" x2="570" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ca)"/>
+
+  <g>
+    <rect x="578" y="70" width="200" height="160" rx="12" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
+    <text class="mono t-cap" x="678" y="98" text-anchor="middle">PASSES</text>
+    <line x1="598" y1="110" x2="758" y2="110" stroke="rgba(255,255,255,0.1)"/>
+    <text class="mono t-item" x="678" y="134" text-anchor="middle">9-pass pipeline</text>
+    <text class="mono t-item" x="678" y="158" text-anchor="middle">algebraic simplification</text>
+    <text class="mono t-item" x="678" y="182" text-anchor="middle">cross-statement CSE</text>
+    <text class="mono t-item" x="678" y="210" text-anchor="middle" fill="#58a6ff">plugin injection point</text>
+  </g>
+
+  <line x1="786" y1="150" x2="834" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ca)"/>
+
+  <g>
+    <rect x="842" y="70" width="190" height="160" rx="12" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf" stroke-width="1.2"/>
+    <text class="mono t-cap" x="937" y="98" text-anchor="middle" fill="#2dd4bf">BACKEND</text>
+    <line x1="862" y1="110" x2="1012" y2="110" stroke="rgba(255,255,255,0.1)"/>
+    <text class="mono t-item" x="937" y="134" text-anchor="middle">code generation</text>
+    <text class="mono t-item" x="937" y="158" text-anchor="middle">optimized C++</text>
+    <text class="mono t-item" x="937" y="182" text-anchor="middle">cost model (FLOPs)</text>
+  </g>
+
+  <text class="mono t-item" x="520" y="44" text-anchor="middle">cse · LLVM-style three-phase pipeline</text>
+  <text class="mono t-item" x="520" y="272" text-anchor="middle">source → IR → passes → generated C++</text>
+</svg>

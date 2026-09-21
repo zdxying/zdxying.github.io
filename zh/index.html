@@ -129,6 +129,21 @@
             <p>为分布函数设计逻辑分段、物理内存连续的 SoA 数据结构，消除传统实现每步 O(N×q) 的数据复制；源到源编译器在编译期生成完全展开的优化代码。</p>
           </div>
         </div>
+        <div class="arch-gallery reveal">
+          <span class="arch-gallery-label">架构图</span>
+          <figure class="arch-item">
+            <img src="../assets/freelb-pipeline.svg" alt="FreeLB 全链路流水线架构图" loading="lazy">
+            <figcaption>图 F1 · 全链路流水线 — 前处理 → 并行求解器 → 性能优化</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="../assets/freelb-parallel.svg" alt="FreeLB 并行框架架构图" loading="lazy">
+            <figcaption>图 F2 · 通用并行框架 — 一套代码，三种后端（OpenMP / MPI / CUDA）</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="../assets/freelb-extensibility.svg" alt="FreeLB 零开销扩展架构图" loading="lazy">
+            <figcaption>图 F3 · 编译期模型组装 — 扩展新模型只需一个格子算子</figcaption>
+          </figure>
+        </div>
       </article>
 
       <!-- 重点项目：cse -->
@@ -166,6 +181,21 @@
             <h4>04 / 实测效果</h4>
             <p>D3Q19 平衡分布函数：较原始循环 228 → 84 FLOPs（−63%），与手写展开版持平；输出经数值校验，最大误差 ~1e-17。</p>
           </div>
+        </div>
+        <div class="arch-gallery reveal">
+          <span class="arch-gallery-label">架构图</span>
+          <figure class="arch-item">
+            <img src="../assets/cse-pipeline.svg" alt="cse 编译器流水线架构图" loading="lazy">
+            <figcaption>图 C1 · 三阶段流水线 — 前端 → DAG IR → Passes → 代码生成</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="../assets/cse-passes.svg" alt="cse 优化 Pass 管线图" loading="lazy">
+            <figcaption>图 C2 · 优化 Pass 管线 — 默认顺序，插件 Pass 在 LoopUnroll 后注入</figcaption>
+          </figure>
+          <figure class="arch-item">
+            <img src="../assets/cse-plugin.svg" alt="cse 插件架构图" loading="lazy">
+            <figcaption>图 C3 · 插件架构 — 核心零项目依赖，FreeLB 以插件接入</figcaption>
+          </figure>
         </div>
       </article>
 
