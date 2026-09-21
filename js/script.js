@@ -63,6 +63,33 @@ const I18N = {
   items.forEach(el => io.observe(el));
 })();
 
+/* ---------- 架构图点击放大 ---------- */
+(function lightbox() {
+  const imgs = document.querySelectorAll('.arch-item img');
+  if (!imgs.length) return;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', 'Enlarged diagram');
+  const big = document.createElement('img');
+  big.alt = '';
+  overlay.appendChild(big);
+  document.body.appendChild(overlay);
+
+  imgs.forEach(img => {
+    img.addEventListener('click', () => {
+      big.src = img.src;
+      big.alt = img.alt;
+      overlay.classList.add('open');
+    });
+  });
+  overlay.addEventListener('click', () => overlay.classList.remove('open'));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') overlay.classList.remove('open');
+  });
+})();
+
 /* ---------- GitHub 数据动态加载 ---------- */
 (function githubData() {
   const USER = 'zdxying';
