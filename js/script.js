@@ -144,6 +144,27 @@ const I18N = {
     grid.innerHTML = list.map(cardHTML).join('');
   }
 
+  /* 重点卡片（FreeLB / cse）的 stars 与 license 自动同步；文案仍由页面静态控制 */
+  function syncFeaturedMeta(repos) {
+    const byName = {};
+    repos.forEach(r => { byName[r.name] = r; });
+    document.querySelectorAll('[data-repo][data-field]').forEach(el => {
+      const repo = byName[el.getAttribute('data-repo')];
+      if (!repo) return;
+      const field = el.getAttribute('data-field');
+      if (field === 'stars') {
+        const n = repo.stargazers_count || 0;
+        el.textContent = '★ ' + n;
+        el.hidden = n <= 0;
+      } else if (field === 'license') {
+        const spdx = repo.license && repo.license.spdx_id;
+        const valid = spdx && spdx !== 'NOASSERTION';
+        if (valid) el.textContent = spdx;
+        el.hidden = !valid;
+      }
+    });
+  }
+
   async function load() {
     try {
       const [userRes, reposRes] = await Promise.all([
@@ -165,6 +186,7 @@ const I18N = {
         starsStat.parentElement.querySelector('.stat-label').textContent = I18N.totalStars;
       }
       renderRepos(repos);
+      syncFeaturedMeta(repos);
     } catch (e) {
       /* 静默失败：FreeLB 重点卡片为静态内容不受影响；动态区保留占位提示 */
     }
