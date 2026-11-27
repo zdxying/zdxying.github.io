@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>zdxying · 计算力学与高性能计算</title>
-  <meta name="description" content="计算力学 / 高性能计算。FreeLB —— C++ 通用格子玻尔兹曼流体模拟软件。">
+  <meta name="description" content="计算力学 / 高性能计算。FreeLB —— C++ 通用格子玻尔兹曼求解器；cse —— 源到源公共子表达式消除优化器。">
   <meta property="og:title" content="zdxying">
-  <meta property="og:description" content="计算力学 / 高性能计算。FreeLB —— 通用 LBM 流体模拟软件。">
+  <meta property="og:description" content="计算力学 / 高性能计算。FreeLB —— 通用 LBM 求解器；cse —— 源到源 CSE 优化器。">
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/113218261?v=4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0d14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' fill='%2358a6ff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
   <link rel="alternate" hreflang="en" href="../index.html">
@@ -36,7 +36,7 @@
         <p class="hero-hello">你好，我是</p>
         <h1 class="hero-name">zdxying</h1>
         <p class="hero-tagline"><span id="typewriter"></span><span class="caret">|</span></p>
-        <p class="hero-desc">主要在做通用 LBM 流体模拟软件 FreeLB —— 覆盖网格前处理、并行求解器到性能优化的完整链路。</p>
+        <p class="hero-desc">主要在做通用 LBM 求解器 FreeLB —— 覆盖体素几何、并行求解、检查点/重启与性能代码生成。</p>
         <div class="hero-actions">
           <a href="#projects" class="btn btn-primary">查看项目</a>
           <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="btn btn-ghost">GitHub 主页 →</a>
@@ -57,6 +57,7 @@
             <p class="t-out">计算力学 · 高性能计算</p>
             <p><span class="t-prompt">$</span> ls ~/projects</p>
             <p class="t-out t-green">FreeLB/</p>
+            <p class="t-out t-green">cse/</p>
             <p><span class="t-prompt">$</span> <span class="cursor-blink">▊</span></p>
           </div>
         </div>
@@ -81,7 +82,7 @@
       </div>
       <div class="stat">
         <span class="stat-num">3</span>
-        <span class="stat-label">并行后端 OpenMP/MPI/CUDA</span>
+        <span class="stat-label">并行目标 OpenMP/MPI/CUDA</span>
       </div>
     </div>
   </section>
@@ -99,11 +100,11 @@
             <h3>FreeLB</h3>
             <span class="featured-badge">重点项目</span>
           </div>
-          <p class="featured-role">通用格子玻尔兹曼流体模拟软件 · C++ / CUDA / MPI / OpenMP</p>
-          <p class="featured-desc">覆盖完整链路的通用格子玻尔兹曼模拟软件：几何与网格生成、自适应加密的前处理，并行求解器核心，以及性能优化。</p>
+          <p class="featured-role">通用格子玻尔兹曼流体求解器 · C++17 / OpenMP / MPI / CUDA</p>
+          <p class="featured-desc">端到端的 LBM 套件：体素几何与算例生成、基于通信计划的并行求解器（含检查点/重启），以及面向性能的编译期代码生成。</p>
           <div class="project-topics">
-            <span class="topic">cuda</span><span class="topic">mpi</span><span class="topic">openmp</span>
-            <span class="topic">lattice-boltzmann</span><span class="topic">fluid-simulation</span><span class="topic">hpc</span>
+            <span class="topic">lattice-boltzmann</span><span class="topic">voxel-geometry</span><span class="topic">checkpoint-restart</span>
+            <span class="topic">mpi</span><span class="topic">openmp</span><span class="topic">cuda</span><span class="topic">hpc</span>
           </div>
           <div class="project-meta">
             <span class="lang"><span class="lang-dot" style="background:#f34b7d"></span>C++</span>
@@ -114,35 +115,35 @@
         </div>
         <div class="feature-grid">
           <div class="feature-item">
-            <h4>01 / 全链路架构</h4>
-            <p>同一套代码覆盖完整链路：几何与网格生成、自适应加密的前处理，并行求解器核心，以及性能优化。</p>
+            <h4>01 / 从几何到可运行算例</h4>
+            <p>从 <code>.geo</code> 配方到可运行算例：体素几何（<code>FLBGEO</code>）、STL/基本体光栅化、填充感知分解，以及 2D/3D 的 <code>casegen</code> 脚手架。</p>
           </div>
           <div class="feature-item">
-            <h4>02 / 通用并行框架</h4>
-            <p>单一框架无缝对接 OpenMP、MPI 与 CUDA：内存池管理 MPI 通信缓冲区、实现通信-计算重叠，配合 RCB 负载均衡，在复杂几何下仍能支撑大规模并行计算。</p>
+            <h4>02 / 可扩展的通信</h4>
+            <p>基于通信计划的 MPI 交换把到同一对端的所有链路合并为单条消息；先投递接收再打包，隐藏通信步让通信与内部碰撞重叠。RCB 与填充感知分解保证复杂几何上的负载均衡。</p>
           </div>
           <div class="feature-item">
             <h4>03 / 零开销可扩展架构</h4>
-            <p>统一的物理模型接口通过模板在编译期声明式组装模型组件；扩展新模型只需实现一个格子算子，零运行时开销，同一套代码无缝运行于三种并行架构。</p>
+            <p>字段与逐单元任务通过 <code>TypePack</code> 在编译期组装；扩展模型只需一个格子算子 —— 无虚函数派发、无逐单元抽象开销。同一套主机代码运行于 OpenMP 与 MPI，CUDA 内核覆盖单块情形。</p>
           </div>
           <div class="feature-item">
-            <h4>04 / 性能工程</h4>
-            <p>为分布函数设计逻辑分段、物理内存连续的 SoA 数据结构，消除传统实现每步 O(N×q) 的数据复制；源到源编译器在编译期生成完全展开的优化代码。</p>
+            <h4>04 / 性能与可恢复性</h4>
+            <p>SoA 粒子布局、可选 <code>xcore</code> 池分配器与 FP16 存储，配合 <code>csegen</code> 生成的 <code>.ur.h</code> 内核。位精确的检查点/重启在与进程数无关的分块方案下可跨进程数恢复，并在载入时校验几何身份。</p>
           </div>
         </div>
         <div class="arch-gallery reveal">
           <span class="arch-gallery-label">架构图</span>
           <figure class="arch-item">
             <img src="../assets/freelb-pipeline.svg" alt="FreeLB 全链路流水线架构图" loading="lazy">
-            <figcaption>图 F1 · 全链路流水线 — 前处理 → 并行求解器 → 性能优化</figcaption>
+            <figcaption>图 F1 · 全链路流水线 — 几何/算例生成 → 并行求解器 → 代码生成</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="../assets/freelb-parallel.svg" alt="FreeLB 并行框架架构图" loading="lazy">
-            <figcaption>图 F2 · 通用并行框架 — 一套代码，三种后端（OpenMP / MPI / CUDA）</figcaption>
+            <figcaption>图 F2 · 并行框架 — 基于计划的交换，每个 peer 单条消息（OpenMP / MPI / CUDA）</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="../assets/freelb-extensibility.svg" alt="FreeLB 零开销扩展架构图" loading="lazy">
-            <figcaption>图 F3 · 编译期模型组装 — 扩展新模型只需一个格子算子</figcaption>
+            <figcaption>图 F3 · 编译期模型组装 — TypePack 组织字段与任务，每个模型一个格子算子</figcaption>
           </figure>
         </div>
       </article>
@@ -154,10 +155,10 @@
             <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5.06 1.663c-.343.758-.717 1.982-.989 3.355-.27 1.36-.466 2.884-.466 4.482 0 1.598.196 3.122.466 4.482.272 1.373.646 2.597.99 3.355a.75.75 0 0 0 1.352-.633c-.296-.657-.64-1.767-.897-3.077-.252-1.28-.436-2.701-.436-4.127 0-1.426.184-2.847.436-4.127.257-1.31.601-2.42.897-3.077a.75.75 0 0 0-1.353-.633Zm9.062 0a.75.75 0 1 0-1.353.633c.296.657.64 1.767.897 3.077.252 1.28.436 2.701.436 4.127 0 1.426-.184 2.847-.436 4.127-.257 1.31-.601 2.42-.897 3.077a.75.75 0 0 0 1.353.633c.343-.758.718-1.982.99-3.355.27-1.36.466-2.884.466-4.482 0-1.598-.196-3.122-.466-4.482-.272-1.373-.647-2.597-.99-3.355Z"/></svg>
             <h3>cse</h3>
           </div>
-          <p class="featured-role">源到源 C++ 优化器 · Frontend → DAG IR → Passes → CodeGen</p>
-          <p class="featured-desc">公共子表达式消除工具：对 <code>//@cse</code> 标记区域做循环展开、常量折叠、代数简化与跨语句 CSE —— 为生成优化的格子玻尔兹曼代码而构建。</p>
+          <p class="featured-role">源到源 C++ 优化器 · Frontend → IR → Passes → Backend</p>
+          <p class="featured-desc">面向 <code>//@cse</code> 标记区域的公共子表达式消除优化器：循环展开、代数简化、LICM 与跨语句 CSE，并附带 FreeLB <code>.ur.h</code> 生成器。</p>
           <div class="project-topics">
-            <span class="topic">compiler</span><span class="topic">source-to-source</span><span class="topic">cse</span><span class="topic">code-generation</span>
+            <span class="topic">compiler</span><span class="topic">source-to-source</span><span class="topic">cse</span><span class="topic">code-generation</span><span class="topic">cpp</span>
           </div>
           <div class="project-meta">
             <span class="lang"><span class="lang-dot" style="background:#f34b7d"></span>C++</span>
@@ -169,35 +170,35 @@
         </div>
         <div class="feature-grid">
           <div class="feature-item">
-            <h4>01 / 编译器流水线</h4>
-            <p>LLVM 风格三阶段设计：词法/语法分析 → 哈希一致性 DAG IR（构建期结构去重，零额外开销）→ 九个 Pass 的优化管线 → C++ 代码生成。</p>
+            <h4>01 / 四段式编译器</h4>
+            <p>前端（lexer/parser/AST）→ 哈希一致性 DAG IR → 多阶段 Pass 管线（具名插件阶段）→ C++ 代码生成。区域独立处理，无法解析的区域原样透传。</p>
           </div>
           <div class="feature-item">
             <h4>02 / 构造即安全</h4>
-            <p>调用默认视为有副作用，仅只读根的 load 可去重，分支内子表达式不外提，遮蔽变量 alpha-rename —— 保守模式下保持行为等价。</p>
+            <p>调用默认视为有副作用；只有只读根的 load 才可共享；分支内表达式不外提。投机性、作用域/别名检查与递归深度上限共同保证保守模式下行为等价。</p>
           </div>
           <div class="feature-item">
-            <h4>03 / 插件架构</h4>
-            <p>项目专属 Pass 在循环展开后注入，核心不依赖任何项目；FreeLB 即以插件接入 —— lattice 常量解析与 CUDA 注解过滤。</p>
+            <h4>03 / 插件架构与工具链</h4>
+            <p>核心零项目依赖；FreeLB 在具名阶段注入 lattice 解析与计数器传播。<code>csegen</code> 生成完全展开的 <code>.ur.h</code> 特化，<code>make install</code> 提供 <code>cse-config</code> / pkg-config 以便嵌入核心库。</p>
           </div>
           <div class="feature-item">
             <h4>04 / 实测效果</h4>
-            <p>D3Q19 平衡分布函数：较原始循环 228 → 84 FLOPs（−63%），与手写展开版持平；输出经数值校验，最大误差 ~1e-17。</p>
+            <p>D3Q19 平衡分布函数：较原始循环 323 → 84 FLOPs（−74.0%）。生成代码通过 1e-12 阈值的数值校验；<code>-c</code>/<code>--json</code> 输出成本，<code>make test</code> 将其固定为回归表。</p>
           </div>
         </div>
         <div class="arch-gallery reveal">
           <span class="arch-gallery-label">架构图</span>
           <figure class="arch-item">
             <img src="../assets/cse-pipeline.svg" alt="cse 编译器流水线架构图" loading="lazy">
-            <figcaption>图 C1 · 三阶段流水线 — 前端 → DAG IR → Passes → 代码生成</figcaption>
+            <figcaption>图 C1 · 四段式流水线 — 前端 → DAG IR → Passes → 代码生成</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="../assets/cse-passes.svg" alt="cse 优化 Pass 管线图" loading="lazy">
-            <figcaption>图 C2 · 优化 Pass 管线 — 默认顺序，插件 Pass 在 LoopUnroll 后注入</figcaption>
+            <figcaption>图 C2 · 优化管线 — 默认顺序，方括号为可选/插件 Pass</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="../assets/cse-plugin.svg" alt="cse 插件架构图" loading="lazy">
-            <figcaption>图 C3 · 插件架构 — 核心零项目依赖，FreeLB 以插件接入</figcaption>
+            <figcaption>图 C3 · 插件架构 — 核心零项目依赖，FreeLB 在具名阶段接入</figcaption>
           </figure>
         </div>
       </article>

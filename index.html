@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>zdxying · Computational Mechanics & HPC</title>
-  <meta name="description" content="Computational mechanics and high-performance computing. FreeLB — a general-purpose lattice Boltzmann solver in C++.">
+  <meta name="description" content="Computational mechanics and high-performance computing. FreeLB — a general-purpose lattice Boltzmann solver in C++; cse — a source-to-source common-subexpression-elimination optimizer.">
   <meta property="og:title" content="zdxying">
-  <meta property="og:description" content="Computational mechanics and HPC. FreeLB — a general-purpose lattice Boltzmann solver.">
+  <meta property="og:description" content="Computational mechanics and HPC. FreeLB — a general-purpose lattice Boltzmann solver; cse — a source-to-source CSE optimizer.">
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/113218261?v=4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0d14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' fill='%2358a6ff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
   <link rel="alternate" hreflang="zh-CN" href="zh/index.html">
@@ -36,7 +36,7 @@
         <p class="hero-hello">Hi, I'm</p>
         <h1 class="hero-name">zdxying</h1>
         <p class="hero-tagline"><span id="typewriter"></span><span class="caret">|</span></p>
-        <p class="hero-desc">Working on FreeLB — a general-purpose lattice Boltzmann solver in C++, covering mesh preprocessing, parallel solvers, and performance optimization.</p>
+        <p class="hero-desc">Working on FreeLB — a general-purpose lattice Boltzmann solver in C++: voxel geometry, parallel solvers, checkpoint/restart, and code generation for performance.</p>
         <div class="hero-actions">
           <a href="#projects" class="btn btn-primary">View Projects</a>
           <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="btn btn-ghost">GitHub Profile →</a>
@@ -57,6 +57,7 @@
             <p class="t-out">Computational Mechanics · HPC</p>
             <p><span class="t-prompt">$</span> ls ~/projects</p>
             <p class="t-out t-green">FreeLB/</p>
+            <p class="t-out t-green">cse/</p>
             <p><span class="t-prompt">$</span> <span class="cursor-blink">▊</span></p>
           </div>
         </div>
@@ -81,7 +82,7 @@
       </div>
       <div class="stat">
         <span class="stat-num">3</span>
-        <span class="stat-label">Parallel Backends: OpenMP/MPI/CUDA</span>
+        <span class="stat-label">Parallel Targets: OpenMP/MPI/CUDA</span>
       </div>
     </div>
   </section>
@@ -99,11 +100,11 @@
             <h3>FreeLB</h3>
             <span class="featured-badge">Featured</span>
           </div>
-          <p class="featured-role">General-purpose lattice Boltzmann fluid simulation software · C++ / CUDA / MPI / OpenMP</p>
-          <p class="featured-desc">An end-to-end lattice Boltzmann suite: geometry &amp; mesh generation with adaptive refinement, a parallel solver core, and performance optimization.</p>
+          <p class="featured-role">General-purpose lattice Boltzmann fluid solver · C++17 / OpenMP / MPI / CUDA</p>
+          <p class="featured-desc">An end-to-end LBM suite: voxel geometry and case generation, a plan-based parallel solver with checkpoint/restart, and compile-time code generation for performance.</p>
           <div class="project-topics">
-            <span class="topic">cuda</span><span class="topic">mpi</span><span class="topic">openmp</span>
-            <span class="topic">lattice-boltzmann</span><span class="topic">fluid-simulation</span><span class="topic">hpc</span>
+            <span class="topic">lattice-boltzmann</span><span class="topic">voxel-geometry</span><span class="topic">checkpoint-restart</span>
+            <span class="topic">mpi</span><span class="topic">openmp</span><span class="topic">cuda</span><span class="topic">hpc</span>
           </div>
           <div class="project-meta">
             <span class="lang"><span class="lang-dot" style="background:#f34b7d"></span>C++</span>
@@ -114,35 +115,35 @@
         </div>
         <div class="feature-grid">
           <div class="feature-item">
-            <h4>01 / End-to-End Pipeline</h4>
-            <p>One codebase covering the full pipeline — geometry &amp; mesh generation with adaptive refinement, the parallel solver core, and performance optimization.</p>
+            <h4>01 / Geometry to Running Case</h4>
+            <p>From a <code>.geo</code> recipe to a runnable case: voxel geometry (<code>FLBGEO</code>), STL/primitive rasterisation, fill-aware decomposition, and <code>casegen</code> scaffolds for 2-D and 3-D setups.</p>
           </div>
           <div class="feature-item">
-            <h4>02 / General Parallel Framework</h4>
-            <p>One framework spanning OpenMP, MPI and CUDA: memory-pool-managed MPI buffers with computation–communication overlap, plus RCB load balancing that sustains large-scale runs even on complex geometries.</p>
+            <h4>02 / Communication That Scales</h4>
+            <p>Plan-based MPI exchanges coalesce every link to a peer into one message; receives are posted before packing, and the hidden step overlaps communication with interior collision. RCB plus fill-aware decomposition keeps large complex geometries balanced.</p>
           </div>
           <div class="feature-item">
             <h4>03 / Zero-Overhead Extensibility</h4>
-            <p>A unified physics-model interface assembles components declaratively at compile time via templates. Adding a model takes a single lattice operator — zero runtime cost, one codebase across all three backends.</p>
+            <p>Fields and per-cell tasks are assembled at compile time through <code>TypePack</code>; adding a model takes one lattice operator — no virtual dispatch, no per-cell abstraction cost. The same host code runs on OpenMP and MPI, with CUDA kernels for single-block cases.</p>
           </div>
           <div class="feature-item">
-            <h4>04 / Performance Engineering</h4>
-            <p>A logically segmented, physically contiguous SoA layout for distribution functions eliminates the O(N×q) per-step data copies of traditional implementations, while a custom source-to-source compiler generates fully unrolled code at compile time.</p>
+            <h4>04 / Performance &amp; Recovery</h4>
+            <p>A SoA population layout, an optional <code>xcore</code> pool allocator and FP16 storage pair with <code>csegen</code>-generated <code>.ur.h</code> kernels. Bit-exact checkpoint/restart resumes across rank counts when the block set is rank-independent, and validates geometry identity on load.</p>
           </div>
         </div>
         <div class="arch-gallery reveal">
           <span class="arch-gallery-label">Architecture</span>
           <figure class="arch-item">
             <img src="assets/freelb-pipeline.svg" alt="FreeLB end-to-end pipeline diagram" loading="lazy">
-            <figcaption>F1 · End-to-end pipeline — preprocessing → parallel solver → optimization</figcaption>
+            <figcaption>F1 · End-to-end pipeline — geometry/case generation → parallel solver → code generation</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="assets/freelb-parallel.svg" alt="FreeLB parallel framework diagram" loading="lazy">
-            <figcaption>F2 · Parallel framework — one codebase, three backends (OpenMP / MPI / CUDA)</figcaption>
+            <figcaption>F2 · Parallel framework — plan-based exchange, one message per peer (OpenMP / MPI / CUDA)</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="assets/freelb-extensibility.svg" alt="FreeLB extensibility architecture diagram" loading="lazy">
-            <figcaption>F3 · Compile-time model assembly — a new model takes one lattice operator</figcaption>
+            <figcaption>F3 · Compile-time model assembly — fields + tasks from a TypePack, one lattice operator per model</figcaption>
           </figure>
         </div>
       </article>
@@ -154,10 +155,10 @@
             <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5.06 1.663c-.343.758-.717 1.982-.989 3.355-.27 1.36-.466 2.884-.466 4.482 0 1.598.196 3.122.466 4.482.272 1.373.646 2.597.99 3.355a.75.75 0 0 0 1.352-.633c-.296-.657-.64-1.767-.897-3.077-.252-1.28-.436-2.701-.436-4.127 0-1.426.184-2.847.436-4.127.257-1.31.601-2.42.897-3.077a.75.75 0 0 0-1.353-.633Zm9.062 0a.75.75 0 1 0-1.353.633c.296.657.64 1.767.897 3.077.252 1.28.436 2.701.436 4.127 0 1.426-.184 2.847-.436 4.127-.257 1.31-.601 2.42-.897 3.077a.75.75 0 0 0 1.353.633c.343-.758.718-1.982.99-3.355.27-1.36.466-2.884.466-4.482 0-1.598-.196-3.122-.466-4.482-.272-1.373-.647-2.597-.99-3.355Z"/></svg>
             <h3>cse</h3>
           </div>
-          <p class="featured-role">Source-to-source C++ optimizer · Frontend → DAG IR → Passes → CodeGen</p>
-          <p class="featured-desc">A common-subexpression-elimination tool that rewrites <code>//@cse</code>-marked regions — loop unrolling, constant folding, algebraic simplification, and cross-statement CSE, built to generate optimized lattice Boltzmann code.</p>
+          <p class="featured-role">Source-to-source C++ optimizer · Frontend → IR → Passes → Backend</p>
+          <p class="featured-desc">A common-subexpression-elimination optimizer for <code>//@cse</code>-marked regions: loop unrolling, algebraic simplification, LICM and cross-statement CSE, with a FreeLB <code>.ur.h</code> generator.</p>
           <div class="project-topics">
-            <span class="topic">compiler</span><span class="topic">source-to-source</span><span class="topic">cse</span><span class="topic">code-generation</span>
+            <span class="topic">compiler</span><span class="topic">source-to-source</span><span class="topic">cse</span><span class="topic">code-generation</span><span class="topic">cpp</span>
           </div>
           <div class="project-meta">
             <span class="lang"><span class="lang-dot" style="background:#f34b7d"></span>C++</span>
@@ -169,35 +170,35 @@
         </div>
         <div class="feature-grid">
           <div class="feature-item">
-            <h4>01 / Compiler Pipeline</h4>
-            <p>LLVM-style three-phase design: lexer/parser/AST → hash-consed DAG IR (structural deduplication at build time, zero extra cost) → a nine-pass pipeline → C++ code generation.</p>
+            <h4>01 / Four-Stage Compiler</h4>
+            <p>Frontend (lexer/parser/AST) → hash-consed DAG IR → a staged pass pipeline with named plugin stages → C++ codegen. Region extraction is isolated, so an unreadable region passes through unchanged.</p>
           </div>
           <div class="feature-item">
             <h4>02 / Safety by Construction</h4>
-            <p>Calls default to side effects, loads deduplicate only from read-only roots, branch-nested subexpressions are never hoisted, shadowed variables get alpha-renamed — behavior-preserving in safe mode.</p>
+            <p>Calls default to side effects; loads share only from read-only roots; branch-nested expressions are never hoisted. Speculation, scope/alias checks and bounded recursion keep rewrites behaviour-preserving in safe mode.</p>
           </div>
           <div class="feature-item">
-            <h4>03 / Plugin Architecture</h4>
-            <p>Project-specific passes inject after loop unrolling; the core depends on nothing. FreeLB plugs in as an extension — lattice constant resolution and CUDA annotation filtering.</p>
+            <h4>03 / Plugins &amp; Tooling</h4>
+            <p>The core depends on nothing; FreeLB injects lattice resolution and counter propagation at named stages. <code>csegen</code> emits fully unrolled <code>.ur.h</code> specialisations, and <code>make install</code> ships <code>cse-config</code> / pkg-config for embedding the core.</p>
           </div>
           <div class="feature-item">
             <h4>04 / Measured Impact</h4>
-            <p>D3Q19 equilibrium: 228 → 84 FLOPs (−63%) versus the original loop, matching the hand-unrolled reference; outputs verified numerically to ~1e-17 max error.</p>
+            <p>D3Q19 equilibrium: 323 → 84 FLOPs (−74.0%) versus the original loop. Generated output is numerically verified at a 1e-12 tolerance; <code>-c</code>/<code>--json</code> reports cost, and <code>make test</code> pins it as a regression table.</p>
           </div>
         </div>
         <div class="arch-gallery reveal">
           <span class="arch-gallery-label">Architecture</span>
           <figure class="arch-item">
             <img src="assets/cse-pipeline.svg" alt="cse compiler pipeline diagram" loading="lazy">
-            <figcaption>C1 · Three-phase pipeline — frontend → DAG IR → passes → codegen</figcaption>
+            <figcaption>C1 · Four-stage pipeline — frontend → DAG IR → passes → codegen</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="assets/cse-passes.svg" alt="cse optimization pass pipeline diagram" loading="lazy">
-            <figcaption>C2 · Optimization pass pipeline — default order, plugin pass injected after LoopUnroll</figcaption>
+            <figcaption>C2 · Optimization pipeline — default order, optional/plugin passes in brackets</figcaption>
           </figure>
           <figure class="arch-item">
             <img src="assets/cse-plugin.svg" alt="cse plugin architecture diagram" loading="lazy">
-            <figcaption>C3 · Plugin architecture — core depends on nothing; FreeLB plugs in</figcaption>
+            <figcaption>C3 · Plugin architecture — zero-dependency core, FreeLB hooks at named stages</figcaption>
           </figure>
         </div>
       </article>

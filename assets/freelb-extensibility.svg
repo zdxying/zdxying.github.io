@@ -16,15 +16,15 @@
   <text class="mono t-cap" x="140" y="36" text-anchor="middle">MODEL COMPONENTS</text>
   <g>
     <rect x="40" y="50" width="200" height="44" rx="9" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
-    <text class="mono t-item" x="140" y="77" text-anchor="middle">lattice operator</text>
+    <text class="mono t-item" x="140" y="77" text-anchor="middle">field packs · TypePack</text>
     <rect x="40" y="104" width="200" height="44" rx="9" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
-    <text class="mono t-item" x="140" y="131" text-anchor="middle">collision operator</text>
+    <text class="mono t-item" x="140" y="131" text-anchor="middle">lattice sets D2Q9–D3Q27</text>
     <rect x="40" y="158" width="200" height="44" rx="9" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
-    <text class="mono t-item" x="140" y="185" text-anchor="middle">macroscopic quantities</text>
+    <text class="mono t-item" x="140" y="185" text-anchor="middle">collision operators</text>
     <rect x="40" y="212" width="200" height="44" rx="9" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
-    <text class="mono t-item" x="140" y="239" text-anchor="middle">equilibrium distribution</text>
+    <text class="mono t-item" x="140" y="239" text-anchor="middle">equilibrium / force terms</text>
     <rect x="40" y="266" width="200" height="44" rx="9" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
-    <text class="mono t-item" x="140" y="293" text-anchor="middle">external forces</text>
+    <text class="mono t-item" x="140" y="293" text-anchor="middle">boundary + cell tasks</text>
   </g>
 
   <line x1="248" y1="180" x2="308" y2="180" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#fc)"/>
@@ -33,9 +33,9 @@
     <rect x="316" y="96" width="300" height="168" rx="14" fill="rgba(88,166,255,0.06)" stroke="#58a6ff" stroke-width="1.2"/>
     <text class="mono t-title" x="466" y="128" text-anchor="middle" fill="#58a6ff">compile-time assembly</text>
     <line x1="336" y1="142" x2="596" y2="142" stroke="rgba(255,255,255,0.12)"/>
-    <text class="mono t-item" x="466" y="168" text-anchor="middle">type nesting</text>
-    <text class="mono t-item" x="466" y="192" text-anchor="middle">declarative composition</text>
-    <text class="mono t-item" x="466" y="216" text-anchor="middle">type-based dispatch</text>
+    <text class="mono t-item" x="466" y="168" text-anchor="middle">field packs + task selectors</text>
+    <text class="mono t-item" x="466" y="192" text-anchor="middle">flag byte → cell dynamics</text>
+    <text class="mono t-item" x="466" y="216" text-anchor="middle">umbrella freelb.h / freelb.hh</text>
     <text class="mono t-item" x="466" y="244" text-anchor="middle" fill="#58a6ff">new model = one lattice operator</text>
   </g>
 
@@ -47,6 +47,9 @@
     <line x1="712" y1="144" x2="982" y2="144" stroke="rgba(255,255,255,0.12)"/>
     <text class="mono t-item t-green" x="847" y="172" text-anchor="middle">no virtual dispatch</text>
     <text class="mono t-item t-green" x="847" y="196" text-anchor="middle">inlined at compile time</text>
-    <text class="mono t-item t-green" x="847" y="220" text-anchor="middle">same code on OpenMP / MPI / CUDA</text>
+    <text class="mono t-item t-green" x="847" y="220" text-anchor="middle">no per-cell abstraction cost</text>
+    <text class="mono t-item t-green" x="847" y="244" text-anchor="middle">OpenMP / MPI · CUDA single-block</text>
   </g>
+
+  <text class="mono t-item" x="520" y="340" text-anchor="middle">one codebase · compile-time selection of fields, tasks and backend</text>
 </svg>

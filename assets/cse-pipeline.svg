@@ -28,9 +28,9 @@
     <rect x="294" y="70" width="220" height="160" rx="12" fill="rgba(88,166,255,0.06)" stroke="#58a6ff" stroke-width="1.2"/>
     <text class="mono t-cap" x="404" y="98" text-anchor="middle">IR</text>
     <line x1="314" y1="110" x2="494" y2="110" stroke="rgba(255,255,255,0.1)"/>
-    <text class="mono t-item" x="404" y="134" text-anchor="middle">DAG-based nodes</text>
+    <text class="mono t-item" x="404" y="134" text-anchor="middle">DAG nodes + statements</text>
     <text class="mono t-item" x="404" y="158" text-anchor="middle">hash-consed</text>
-    <text class="mono t-item" x="404" y="182" text-anchor="middle">structural dedup at build</text>
+    <text class="mono t-item" x="404" y="182" text-anchor="middle">dedup at build time</text>
     <text class="mono t-item" x="404" y="210" text-anchor="middle" fill="#58a6ff">zero extra cost</text>
   </g>
 
@@ -40,10 +40,10 @@
     <rect x="578" y="70" width="200" height="160" rx="12" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
     <text class="mono t-cap" x="678" y="98" text-anchor="middle">PASSES</text>
     <line x1="598" y1="110" x2="758" y2="110" stroke="rgba(255,255,255,0.1)"/>
-    <text class="mono t-item" x="678" y="134" text-anchor="middle">9-pass pipeline</text>
+    <text class="mono t-item" x="678" y="134" text-anchor="middle">staged pass pipeline</text>
     <text class="mono t-item" x="678" y="158" text-anchor="middle">algebraic simplification</text>
     <text class="mono t-item" x="678" y="182" text-anchor="middle">cross-statement CSE</text>
-    <text class="mono t-item" x="678" y="210" text-anchor="middle" fill="#58a6ff">plugin injection point</text>
+    <text class="mono t-item" x="678" y="210" text-anchor="middle" fill="#58a6ff">named plugin stages</text>
   </g>
 
   <line x1="786" y1="150" x2="834" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ca)"/>
@@ -55,8 +55,9 @@
     <text class="mono t-item" x="937" y="134" text-anchor="middle">code generation</text>
     <text class="mono t-item" x="937" y="158" text-anchor="middle">optimized C++</text>
     <text class="mono t-item" x="937" y="182" text-anchor="middle">cost model (FLOPs)</text>
+    <text class="mono t-item" x="937" y="210" text-anchor="middle" fill="#2dd4bf">csegen · .ur.h</text>
   </g>
 
-  <text class="mono t-item" x="520" y="44" text-anchor="middle">cse · LLVM-style three-phase pipeline</text>
-  <text class="mono t-item" x="520" y="272" text-anchor="middle">source → IR → passes → generated C++</text>
+  <text class="mono t-item" x="520" y="44" text-anchor="middle">cse · LLVM-style four-stage pipeline</text>
+  <text class="mono t-item" x="520" y="272" text-anchor="middle">source → frontend → DAG IR → passes → generated C++</text>
 </svg>
