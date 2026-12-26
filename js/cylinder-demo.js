@@ -510,7 +510,8 @@ const VORT_LUT = (() => {
   function clampCylinderTarget(x, y) {
     const maxR = Math.min(nx, ny) * 0.25;
     const r = Math.min(Math.max(PARAMS.radius, 1), maxR);
-    const margin = 2;
+    // Match Cylinder2DSim: keep at least one radius (min 4 cells) of clearance.
+    const margin = Math.max(r, 4);
     return {
       x: Math.min(Math.max(x, r + margin), nx - r - margin),
       y: Math.min(Math.max(y, r + margin), ny - r - margin),
