@@ -12,6 +12,8 @@ const TEXT = {
     stats: (nx, ny, mlups, step) =>
       `${nx}×${ny} · D2Q9 · ${mlups.toFixed(1)} MLUPs · step ${step}`,
     statsIdle: (nx, ny) => `${nx}×${ny} · D2Q9 · WASM`,
+    params: (u, tau, nu, re) =>
+      `U_inlet ${u.toFixed(3)} · τ ${tau.toFixed(3)} · ν ${nu.toFixed(4)} · Re ${re.toFixed(1)}`,
   },
   zh: {
     loading: '正在加载 FreeLB WASM...',
@@ -23,6 +25,8 @@ const TEXT = {
     stats: (nx, ny, mlups, step) =>
       `${nx}×${ny} · D2Q9 · ${mlups.toFixed(1)} MLUPs · 步数 ${step}`,
     statsIdle: (nx, ny) => `${nx}×${ny} · D2Q9 · WASM`,
+    params: (u, tau, nu, re) =>
+      `入口速度 ${u.toFixed(3)} · τ ${tau.toFixed(3)} · ν ${nu.toFixed(4)} · Re ${re.toFixed(1)}`,
   },
 }[LANG];
 
@@ -36,10 +40,15 @@ const PARAMS = {
   cy: 40,
 };
 const PREHEAT_STEPS = 2500;
-const RESET_PREHEAT_STEPS = 2500;
 const OWNED = PARAMS.nx * PARAMS.ny;
 const VMAX = 0.05;
 const VORT_MAX = 0.02;
+
+function preheatStepsFor(uInlet) {
+  const u = Math.max(0.01, Number(uInlet) || 0.08);
+  const steps = Math.round(PREHEAT_STEPS * 0.08 / u);
+  return Math.max(1200, Math.min(6000, steps));
+}
 
 const SPEED_STOPS = [
   [8, 14, 32], [20, 60, 140], [0, 170, 210],
@@ -95,6 +104,11 @@ const VORT_LUT = (() => {
   const speedRange = document.getElementById('demo-speed');
   const speedVal = document.getElementById('demo-speed-val');
   const particlesToggle = document.getElementById('demo-particles-toggle');
+  const uRange = document.getElementById('demo-u');
+  const uVal = document.getElementById('demo-u-val');
+  const tauRange = document.getElementById('demo-tau');
+  const tauVal = document.getElementById('demo-tau-val');
+  const paramReadout = document.getElementById('demo-param-readout');
 
   if (!section || !stage || !canvas || !overlay) return;
 
@@ -117,6 +131,8 @@ const VORT_LUT = (() => {
   let smoothMlups = 0;
   let lastStatsAt = 0;
   let started = false;
+  let pendingParams = null;
+  let paramTimer = null;
 
   let gl = null;
   let tex = null;
@@ -162,6 +178,70 @@ const VORT_LUT = (() => {
 
   function updatePlayLabel() {
     if (playBtn) playBtn.textContent = running ? TEXT.pause : TEXT.play;
+  }
+
+  function updateParamReadout() {
+    if (!Module || !handle) return;
+    const u = Module._sim_get_u_inlet(handle);
+    const tau = Module._sim_get_tau(handle);
+    const nu = Module._sim_get_viscosity(handle);
+    const re = Module._sim_get_re(handle);
+    if (uRange) uRange.value = u.toFixed(3);
+    if (uVal) uVal.textContent = u.toFixed(3);
+    if (tauRange) tauRange.value = tau.toFixed(3);
+    if (tauVal) tauVal.textContent = tau.toFixed(3);
+    if (paramReadout) paramReadout.textContent = TEXT.params(u, tau, nu, re);
+  }
+
+  function configureParamControls() {
+    const minU = Module._sim_get_min_u_inlet();
+    const maxU = Module._sim_get_max_u_inlet();
+    const minTau = Module._sim_get_min_tau();
+    const maxTau = Module._sim_get_max_tau();
+    if (uRange) {
+      uRange.min = String(minU);
+      uRange.max = String(maxU);
+      uRange.step = '0.001';
+      uRange.title = `U_inlet ${minU}–${maxU}`;
+    }
+    if (tauRange) {
+      tauRange.min = String(minTau);
+      tauRange.max = String(maxTau);
+      tauRange.step = '0.001';
+      tauRange.title = `tau ${minTau}–${maxTau}`;
+    }
+    updateParamReadout();
+  }
+
+  function readParamSliders() {
+    const u = uRange ? parseFloat(uRange.value) : Module._sim_get_u_inlet(handle);
+    const tau = tauRange ? parseFloat(tauRange.value) : Module._sim_get_tau(handle);
+    return { u, tau };
+  }
+
+  async function applyFlowParams() {
+    clearTimeout(paramTimer);
+    paramTimer = null;
+    if (!ready || busy || dragging) {
+      if (ready && !dragging) paramTimer = setTimeout(applyFlowParams, 200);
+      return;
+    }
+    const req = pendingParams;
+    if (!req) return;
+    pendingParams = null;
+    const wasRunning = running;
+    running = false;
+    busy = true;
+    setOverlay(TEXT.resetting(0), 0, false);
+    Module._sim_reset_with_params(handle, req.u, req.tau);
+    updateParamReadout();
+    initParticles();
+    await warmup(preheatStepsFor(Module._sim_get_u_inlet(handle)), 'reset');
+    busy = false;
+    running = wasRunning;
+    updatePlayLabel();
+    setOverlay('', 100, true);
+    updateStats(true);
   }
 
   function initWebGL() {
@@ -463,10 +543,11 @@ const VORT_LUT = (() => {
         Module._sim_reset(handle);
         pendingCylinder = null;
         initParticles();
-        await warmup(RESET_PREHEAT_STEPS, 'reset');
+        await warmup(preheatStepsFor(Module._sim_get_u_inlet(handle)), 'reset');
         busy = false;
         running = wasRunning;
         updatePlayLabel();
+        updateParamReadout();
         setOverlay('', 100, true);
       });
     }
@@ -489,6 +570,36 @@ const VORT_LUT = (() => {
           particleCtx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
         }
       });
+    }
+
+    const onParamInput = () => {
+      if (!ready || !Module || !handle) return;
+      if (uRange && uVal) uVal.textContent = parseFloat(uRange.value).toFixed(3);
+      if (tauRange && tauVal) tauVal.textContent = parseFloat(tauRange.value).toFixed(3);
+      pendingParams = readParamSliders();
+      clearTimeout(paramTimer);
+      paramTimer = setTimeout(applyFlowParams, 350);
+    };
+    const onParamChange = () => {
+      if (!ready || !Module || !handle) return;
+      if (!pendingParams) {
+        const cur = readParamSliders();
+        const effU = Module._sim_get_u_inlet(handle);
+        const effTau = Module._sim_get_tau(handle);
+        if (Math.abs(cur.u - effU) < 1e-6 && Math.abs(cur.tau - effTau) < 1e-6) return;
+        pendingParams = cur;
+      }
+      clearTimeout(paramTimer);
+      paramTimer = null;
+      applyFlowParams();
+    };
+    if (uRange) {
+      uRange.addEventListener('input', onParamInput);
+      uRange.addEventListener('change', onParamChange);
+    }
+    if (tauRange) {
+      tauRange.addEventListener('input', onParamInput);
+      tauRange.addEventListener('change', onParamChange);
     }
 
     canvas.addEventListener('pointerdown', (e) => {
@@ -578,10 +689,14 @@ const VORT_LUT = (() => {
     if (typeof Module._sim_get_center_x !== 'function') {
       throw new Error('WASM build is missing cylinder getter API');
     }
+    if (typeof Module._sim_reset_with_params !== 'function') {
+      throw new Error('WASM build is missing parameter API');
+    }
+    configureParamControls();
     initRenderer();
     initParticles();
     bindControls();
-    await warmup(PREHEAT_STEPS, 'warmup');
+    await warmup(preheatStepsFor(Module._sim_get_u_inlet(handle)), 'warmup');
     ready = true;
     busy = false;
     running = true;
