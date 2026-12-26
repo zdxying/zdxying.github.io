@@ -26,9 +26,9 @@
     <rect x="534" y="156" width="300" height="32" rx="8" fill="rgba(45,212,191,0.09)" stroke="rgba(45,212,191,0.4)"/>
     <text class="mono t-item" x="684" y="177" text-anchor="middle" fill="#2dd4bf">receive-first pack / send overlap</text>
     <rect x="206" y="196" width="300" height="32" rx="8" fill="rgba(45,212,191,0.09)" stroke="rgba(45,212,191,0.4)"/>
-    <text class="mono t-item" x="356" y="217" text-anchor="middle" fill="#2dd4bf">RCB + fill-aware decomposition</text>
+    <text class="mono t-item" x="356" y="217" text-anchor="middle" fill="#2dd4bf">fill-aware + RCB / rank-first planner</text>
     <rect x="534" y="196" width="300" height="32" rx="8" fill="rgba(45,212,191,0.09)" stroke="rgba(45,212,191,0.4)"/>
-    <text class="mono t-item" x="684" y="217" text-anchor="middle" fill="#2dd4bf">per-depth plans · reused buffers</text>
+    <text class="mono t-item" x="684" y="217" text-anchor="middle" fill="#2dd4bf">per-depth plans · persistent requests</text>
   </g>
 
   <line x1="300" y1="236" x2="300" y2="262" stroke="#2dd4bf" stroke-width="1.5" marker-end="url(#fb)"/>
@@ -50,9 +50,9 @@
   <g>
     <rect x="660" y="268" width="200" height="96" rx="12" fill="#131826" stroke="rgba(255,255,255,0.16)"/>
     <text class="mono t-title" x="760" y="304" text-anchor="middle">CUDA</text>
-    <text class="mono t-item" x="760" y="328" text-anchor="middle">GPU kernels</text>
-    <text class="mono t-item" x="760" y="348" text-anchor="middle">single-block cases</text>
+    <text class="mono t-item" x="760" y="328" text-anchor="middle">single-block cases</text>
+    <text class="mono t-item" x="760" y="348" text-anchor="middle">same-rank multi-block</text>
   </g>
 
-  <text class="mono t-item" x="520" y="390" text-anchor="middle">CUDA multi-block is not supported yet · blocks are matched by global blockid on restart</text>
+  <text class="mono t-item" x="520" y="390" text-anchor="middle">CUDA same-rank multi-block via fused halo · multi-rank / multi-GPU exchange not supported</text>
 </svg>

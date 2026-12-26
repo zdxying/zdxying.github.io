@@ -36,7 +36,7 @@
         <p class="hero-hello">Hi, I'm</p>
         <h1 class="hero-name">zdxying</h1>
         <p class="hero-tagline"><span id="typewriter"></span><span class="caret">|</span></p>
-        <p class="hero-desc">Working on FreeLB — a general-purpose lattice Boltzmann solver in C++: voxel geometry, parallel solvers, checkpoint/restart, and code generation for performance.</p>
+        <p class="hero-desc">Working on FreeLB — a general-purpose lattice Boltzmann solver in C++: voxel geometry, plan-based parallel solvers, checkpoint/restart, and code generation for performance.</p>
         <div class="hero-actions">
           <a href="#projects" class="btn btn-primary">View Projects</a>
           <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="btn btn-ghost">GitHub Profile →</a>
@@ -101,7 +101,7 @@
             <span class="featured-badge">Featured</span>
           </div>
           <p class="featured-role">General-purpose lattice Boltzmann fluid solver · C++17 / OpenMP / MPI / CUDA</p>
-          <p class="featured-desc">An end-to-end LBM suite: voxel geometry and case generation, a plan-based parallel solver with checkpoint/restart, and compile-time code generation for performance.</p>
+          <p class="featured-desc">An end-to-end LBM suite: typed case input, voxel geometry and case generation, a plan-based parallel solver with active-cell partitioning and checkpoint/restart, and compile-time code generation for performance.</p>
           <div class="project-topics">
             <span class="topic">lattice-boltzmann</span><span class="topic">voxel-geometry</span><span class="topic">checkpoint-restart</span>
             <span class="topic">mpi</span><span class="topic">openmp</span><span class="topic">cuda</span><span class="topic">hpc</span>
@@ -116,19 +116,19 @@
         <div class="feature-grid">
           <div class="feature-item">
             <h4>01 / Geometry to Running Case</h4>
-            <p>From a <code>.geo</code> recipe to a runnable case: voxel geometry (<code>FLBGEO</code>), STL/primitive rasterisation, fill-aware decomposition, and <code>casegen</code> scaffolds for 2-D and 3-D setups.</p>
+            <p>From a typed, physics-free case config and a <code>.geo</code> recipe to a runnable case: voxel geometry (<code>FLBGEO</code>) with patches, STL/primitive rasterisation, fill-aware decomposition, and <code>casegen</code> scaffolds for 2-D and 3-D setups (including FP16 and multi-block CUDA).</p>
           </div>
           <div class="feature-item">
             <h4>02 / Communication That Scales</h4>
-            <p>Plan-based MPI exchanges coalesce every link to a peer into one message; receives are posted before packing, and the hidden step overlaps communication with interior collision. RCB plus fill-aware decomposition keeps large complex geometries balanced.</p>
+            <p>Plan-based MPI exchanges coalesce every link to a peer into one message with persistent requests and build-time link validation; the hidden step overlaps communication with interior collision and collides owned cells directly. RCB spatial assignment, fill-aware decomposition and an opt-in rank-first active-cell planner balance large complex geometries.</p>
           </div>
           <div class="feature-item">
             <h4>03 / Zero-Overhead Extensibility</h4>
-            <p>Fields and per-cell tasks are assembled at compile time through <code>TypePack</code>; adding a model takes one lattice operator — no virtual dispatch, no per-cell abstraction cost. The same host code runs on OpenMP and MPI, with CUDA kernels for single-block cases.</p>
+            <p>Fields and per-cell tasks are assembled at compile time through <code>TypePack</code>; adding a model takes one lattice operator — no virtual dispatch, no per-cell abstraction cost. The same host code runs on OpenMP and MPI; CUDA covers single-block cases and same-rank multi-block steps through a fused halo. A validated boundary pipeline keeps setup checks ahead of the hot loop.</p>
           </div>
           <div class="feature-item">
             <h4>04 / Performance &amp; Recovery</h4>
-            <p>A SoA population layout, an optional <code>xcore</code> pool allocator and FP16 storage pair with <code>csegen</code>-generated <code>.ur.h</code> kernels. Bit-exact checkpoint/restart resumes across rank counts when the block set is rank-independent, and validates geometry identity on load.</p>
+            <p>A SoA population layout with <code>DirectPop</code> / <code>RegPop</code> / <code>LazyRegPop</code> policies, an optional <code>xcore</code> pool allocator and FP16 storage pair with <code>csegen</code>-generated <code>.ur.h</code> kernels. Bit-exact checkpoint/restart resumes across rank counts when the block set is rank-independent, covers multi-block CUDA, and validates geometry identity on load.</p>
           </div>
         </div>
         <div class="arch-gallery reveal">
@@ -171,15 +171,15 @@
         <div class="feature-grid">
           <div class="feature-item">
             <h4>01 / Four-Stage Compiler</h4>
-            <p>Frontend (lexer/parser/AST) → hash-consed DAG IR → a staged pass pipeline with named plugin stages → C++ codegen. Region extraction is isolated, so an unreadable region passes through unchanged.</p>
+            <p>Frontend (lexer/parser/AST) → hash-consed DAG IR → a staged pass pipeline with named plugin stages → C++ codegen. Region extraction is isolated, so an unreadable or over-budget region passes through unchanged.</p>
           </div>
           <div class="feature-item">
             <h4>02 / Safety by Construction</h4>
-            <p>Calls default to side effects; loads share only from read-only roots; branch-nested expressions are never hoisted. Speculation, scope/alias checks and bounded recursion keep rewrites behaviour-preserving in safe mode.</p>
+            <p>Calls default to side effects and member-call receivers count as dependencies; class-type declarations are never dropped; loads share only from read-only roots; branch-nested expressions are never hoisted. Speculation, scope/alias checks, expansion budgets and bounded recursion keep rewrites behaviour-preserving in safe mode.</p>
           </div>
           <div class="feature-item">
             <h4>03 / Plugins &amp; Tooling</h4>
-            <p>The core depends on nothing; FreeLB injects lattice resolution and counter propagation at named stages. <code>csegen</code> emits fully unrolled <code>.ur.h</code> specialisations, and <code>make install</code> ships <code>cse-config</code> / pkg-config for embedding the core.</p>
+            <p>The core depends on nothing; FreeLB injects lattice resolution and counter propagation at named stages, while <code>--generic</code> runs plain C++ with no FreeLB hooks. <code>csegen</code> emits fully unrolled <code>.ur.h</code> specialisations, and <code>make install</code> ships <code>cse-config</code> / pkg-config for embedding the core.</p>
           </div>
           <div class="feature-item">
             <h4>04 / Measured Impact</h4>

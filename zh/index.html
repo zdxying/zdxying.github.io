@@ -36,7 +36,7 @@
         <p class="hero-hello">你好，我是</p>
         <h1 class="hero-name">zdxying</h1>
         <p class="hero-tagline"><span id="typewriter"></span><span class="caret">|</span></p>
-        <p class="hero-desc">主要在做通用 LBM 求解器 FreeLB —— 覆盖体素几何、并行求解、检查点/重启与性能代码生成。</p>
+        <p class="hero-desc">主要在做通用 LBM 求解器 FreeLB —— 覆盖体素几何、基于通信计划的并行求解、检查点/重启与性能代码生成。</p>
         <div class="hero-actions">
           <a href="#projects" class="btn btn-primary">查看项目</a>
           <a href="https://github.com/zdxying" target="_blank" rel="noopener" class="btn btn-ghost">GitHub 主页 →</a>
@@ -101,7 +101,7 @@
             <span class="featured-badge">重点项目</span>
           </div>
           <p class="featured-role">通用格子玻尔兹曼流体求解器 · C++17 / OpenMP / MPI / CUDA</p>
-          <p class="featured-desc">端到端的 LBM 套件：体素几何与算例生成、基于通信计划的并行求解器（含检查点/重启），以及面向性能的编译期代码生成。</p>
+          <p class="featured-desc">端到端的 LBM 套件：类型化算例配置、体素几何与算例生成、基于通信计划与活动单元划分的并行求解器（含检查点/重启），以及面向性能的编译期代码生成。</p>
           <div class="project-topics">
             <span class="topic">lattice-boltzmann</span><span class="topic">voxel-geometry</span><span class="topic">checkpoint-restart</span>
             <span class="topic">mpi</span><span class="topic">openmp</span><span class="topic">cuda</span><span class="topic">hpc</span>
@@ -116,19 +116,19 @@
         <div class="feature-grid">
           <div class="feature-item">
             <h4>01 / 从几何到可运行算例</h4>
-            <p>从 <code>.geo</code> 配方到可运行算例：体素几何（<code>FLBGEO</code>）、STL/基本体光栅化、填充感知分解，以及 2D/3D 的 <code>casegen</code> 脚手架。</p>
+            <p>从类型化、与物理无关的算例配置和 <code>.geo</code> 配方到可运行算例：带 patch 的体素几何（<code>FLBGEO</code>）、STL/基本体光栅化、填充感知分解，以及 2D/3D 的 <code>casegen</code> 脚手架（含 FP16 与多块 CUDA）。</p>
           </div>
           <div class="feature-item">
             <h4>02 / 可扩展的通信</h4>
-            <p>基于通信计划的 MPI 交换把到同一对端的所有链路合并为单条消息；先投递接收再打包，隐藏通信步让通信与内部碰撞重叠。RCB 与填充感知分解保证复杂几何上的负载均衡。</p>
+            <p>基于通信计划的 MPI 交换把到同一对端的所有链路合并为单条消息，使用持久化请求并在构建期校验链路；隐藏通信步让通信与内部碰撞重叠，并直接遍历自有单元。RCB 空间划分、填充感知分解与可选的 rank-first 活动单元规划器共同平衡复杂几何上的负载。</p>
           </div>
           <div class="feature-item">
             <h4>03 / 零开销可扩展架构</h4>
-            <p>字段与逐单元任务通过 <code>TypePack</code> 在编译期组装；扩展模型只需一个格子算子 —— 无虚函数派发、无逐单元抽象开销。同一套主机代码运行于 OpenMP 与 MPI，CUDA 内核覆盖单块情形。</p>
+            <p>字段与逐单元任务通过 <code>TypePack</code> 在编译期组装；扩展模型只需一个格子算子 —— 无虚函数派发、无逐单元抽象开销。同一套主机代码运行于 OpenMP 与 MPI；CUDA 通过融合 halo 覆盖单块与同进程多块步进。带校验的边界管线把设置期检查放在热循环之外。</p>
           </div>
           <div class="feature-item">
             <h4>04 / 性能与可恢复性</h4>
-            <p>SoA 粒子布局、可选 <code>xcore</code> 池分配器与 FP16 存储，配合 <code>csegen</code> 生成的 <code>.ur.h</code> 内核。位精确的检查点/重启在与进程数无关的分块方案下可跨进程数恢复，并在载入时校验几何身份。</p>
+            <p>采用 <code>DirectPop</code> / <code>RegPop</code> / <code>LazyRegPop</code> 策略的 SoA 粒子布局、可选 <code>xcore</code> 池分配器与 FP16 存储，配合 <code>csegen</code> 生成的 <code>.ur.h</code> 内核。位精确的检查点/重启在与进程数无关的分块方案下可跨进程数恢复，覆盖多块 CUDA，并在载入时校验几何身份。</p>
           </div>
         </div>
         <div class="arch-gallery reveal">
@@ -171,15 +171,15 @@
         <div class="feature-grid">
           <div class="feature-item">
             <h4>01 / 四段式编译器</h4>
-            <p>前端（lexer/parser/AST）→ 哈希一致性 DAG IR → 多阶段 Pass 管线（具名插件阶段）→ C++ 代码生成。区域独立处理，无法解析的区域原样透传。</p>
+            <p>前端（lexer/parser/AST）→ 哈希一致性 DAG IR → 多阶段 Pass 管线（具名插件阶段）→ C++ 代码生成。区域独立处理，无法解析或超出预算的区域原样透传。</p>
           </div>
           <div class="feature-item">
             <h4>02 / 构造即安全</h4>
-            <p>调用默认视为有副作用；只有只读根的 load 才可共享；分支内表达式不外提。投机性、作用域/别名检查与递归深度上限共同保证保守模式下行为等价。</p>
+            <p>调用默认视为有副作用，成员调用的接收者计入依赖，类类型声明不会被删除；只有只读根的 load 才可共享；分支内表达式不外提。投机性、作用域/别名检查、展开预算与递归深度上限共同保证保守模式下行为等价。</p>
           </div>
           <div class="feature-item">
             <h4>03 / 插件架构与工具链</h4>
-            <p>核心零项目依赖；FreeLB 在具名阶段注入 lattice 解析与计数器传播。<code>csegen</code> 生成完全展开的 <code>.ur.h</code> 特化，<code>make install</code> 提供 <code>cse-config</code> / pkg-config 以便嵌入核心库。</p>
+            <p>核心零项目依赖；FreeLB 在具名阶段注入 lattice 解析与计数器传播，<code>--generic</code> 档位可运行纯 C++。<code>csegen</code> 生成完全展开的 <code>.ur.h</code> 特化，<code>make install</code> 提供 <code>cse-config</code> / pkg-config 以便嵌入核心库。</p>
           </div>
           <div class="feature-item">
             <h4>04 / 实测效果</h4>

@@ -48,7 +48,7 @@
     <text class="mono t-item t-green" x="847" y="172" text-anchor="middle">no virtual dispatch</text>
     <text class="mono t-item t-green" x="847" y="196" text-anchor="middle">inlined at compile time</text>
     <text class="mono t-item t-green" x="847" y="220" text-anchor="middle">no per-cell abstraction cost</text>
-    <text class="mono t-item t-green" x="847" y="244" text-anchor="middle">OpenMP / MPI · CUDA single-block</text>
+    <text class="mono t-item t-green" x="847" y="244" text-anchor="middle">OpenMP / MPI · CUDA single/multi-block</text>
   </g>
 
   <text class="mono t-item" x="520" y="340" text-anchor="middle">one codebase · compile-time selection of fields, tasks and backend</text>

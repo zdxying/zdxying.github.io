@@ -23,7 +23,7 @@
     <text class="mono t-item" x="54" y="140">voxel geometry (FLBGEO)</text>
     <text class="mono t-item" x="54" y="164">.geo recipe → geometry_build</text>
     <text class="mono t-item" x="54" y="188">casegen 2-D / 3-D scaffolds</text>
-    <text class="mono t-item" x="54" y="212">fill-aware decomposition</text>
+    <text class="mono t-item" x="54" y="212">fill-aware + rank-first plans</text>
     <text class="mono t-sub" x="54" y="242">PRE</text>
   </g>
 
@@ -48,10 +48,10 @@
     <text class="mono t-num" x="766" y="96">03</text>
     <text class="mono t-title" x="800" y="97">Performance</text>
     <line x1="766" y1="112" x2="1008" y2="112" stroke="rgba(255,255,255,0.1)"/>
-    <text class="mono t-item" x="766" y="140">SoA population layout</text>
+    <text class="mono t-item" x="766" y="140">SoA POP · RegPop/LazyRegPop</text>
     <text class="mono t-item" x="766" y="164">xcore pool · FP16 storage</text>
     <text class="mono t-item" x="766" y="188">csegen → .ur.h kernels</text>
-    <text class="mono t-item" x="766" y="212">RCB load balancing</text>
+    <text class="mono t-item" x="766" y="212">RCB / rank-first planning</text>
     <text class="mono t-sub" x="766" y="242">OPT</text>
   </g>
 
