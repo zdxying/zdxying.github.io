@@ -47,6 +47,7 @@ fi
 
 cp "$BUILD_DIR/cylinder2d.js" "$ASSET_DIR/cylinder2d.js"
 cp "$BUILD_DIR/cylinder2d.wasm" "$ASSET_DIR/cylinder2d.wasm"
+cp "$FREELB_DIR/LICENSE" "$ASSET_DIR/LICENSE"
 
 BENCH_OUT="$(cd "$EXAMPLE_DIR" && node bench_wasm.mjs)"
 printf '%s\n' "$BENCH_OUT"
@@ -73,7 +74,7 @@ const crypto = require('crypto');
 
 const dir = process.env.MANIFEST_DIR;
 const files = {};
-for (const name of ['cylinder2d.js', 'cylinder2d.wasm']) {
+for (const name of ['cylinder2d.js', 'cylinder2d.wasm', 'LICENSE']) {
   const buf = fs.readFileSync(path.join(dir, name));
   files[name] = {
     bytes: buf.length,

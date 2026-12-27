@@ -28,7 +28,7 @@ const STRINGS = {
     params: (u, tau, nu, re) =>
       `U_inlet ${u.toFixed(3)} · τ ${tau.toFixed(3)} · ν ${nu.toFixed(4)} · Re ${re.toFixed(1)}`,
     hint: '<strong>Drag</strong> inside the flow to move the cylinder — the solver pauses while dragging and commits on release. Real-time D2Q9 LBM running locally in WebAssembly.',
-    license: 'WASM build of <a href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">FreeLB</a> · GPL-3.0 · <a href="https://github.com/zdxying/FreeLB/tree/main/examples/cylinder2d" target="_blank" rel="noopener">source</a>',
+    license: 'WASM build of <a href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">FreeLB</a> · <a href="https://github.com/zdxying/FreeLB/blob/dev/LICENSE" target="_blank" rel="noopener">GPL-3.0</a> · <a href="https://github.com/zdxying/FreeLB/tree/dev/examples/cylinder2d" target="_blank" rel="noopener">source</a>',
   },
   zh: {
     title: '// 在线演示',
@@ -55,7 +55,7 @@ const STRINGS = {
     params: (u, tau, nu, re) =>
       `入口速度 ${u.toFixed(3)} · τ ${tau.toFixed(3)} · ν ${nu.toFixed(4)} · Re ${re.toFixed(1)}`,
     hint: '<strong>拖动</strong>流场区域即可移动圆柱 —— 拖拽期间暂停计算，松手后提交位置。D2Q9 LBM 正在本地 WebAssembly 中实时计算。',
-    license: '本演示的 WASM 构建来自 <a href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">FreeLB</a>（GPL-3.0），<a href="https://github.com/zdxying/FreeLB/tree/main/examples/cylinder2d" target="_blank" rel="noopener">源码</a>',
+    license: '本演示的 WASM 构建来自 <a href="https://github.com/zdxying/FreeLB" target="_blank" rel="noopener">FreeLB</a>（<a href="https://github.com/zdxying/FreeLB/blob/dev/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>），<a href="https://github.com/zdxying/FreeLB/tree/dev/examples/cylinder2d" target="_blank" rel="noopener">源码</a>',
   },
 };
 

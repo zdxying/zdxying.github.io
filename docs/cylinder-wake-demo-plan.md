@@ -17,15 +17,15 @@ Status: 已实施 / 站点已集成 | Updated: 2026-12-27 | Scope: 网站展示�
 - 同步与校验：
   - `./scripts/sync-demo.sh [FreeLB目录]`：构建并复制 WASM 产物、写 manifest、运行冒烟校验；加 `--no-build` 可复用 FreeLB 现有构建产物；
   - `node scripts/verify-demo.mjs`：校验 manifest 文件 sha256、页面引用、中英文共享 markup、WASM 100 步 checksum、站点默认参数以及 `setCylinder`/`reset_with_params`。
-- FreeLB 侧核心位于 `examples/cylinder2d/`，`build_wasm.sh`（Emscripten 3.1.6）产出 ES module；站点使用同步后的 `assets/demo/cylinder2d/cylinder2d.{js,wasm}`。
+- FreeLB 侧核心位于公开仓库 `dev` 分支的 `examples/cylinder2d/`，`build_wasm.sh`（Emscripten 3.1.6）产出 ES module；站点使用同步后的 `assets/demo/cylinder2d/cylinder2d.{js,wasm}`，并随产物分发 `LICENSE`。
 - 边界与数值方案（与 FreeLB 文档一致）：
   - 入口（左）：`bounceback::movingwall`，叠加 5% `sin(2*pi*y/ny)` 零净通量横向扰动以加速 Karman 尾迹起振；
-  - 出口（右）：定压（`rho=1`）bounce-back，速度由内部邻点外推；
+  - 出口（右）：`bounceback::fixed_pressure`（定压 `rho=1`）bounce-back，速度由内部邻点外推；
   - 上下边界：周期边界（`FixedPeriodicBoundaryManager`），halo 行标记为 `HaloFlag` 避免被误判为壁面；
   - 圆柱表面：bounce-back，碰撞前由分布函数刷新 `RHO/VELOCITY`；入口初始分布取给定速度剖面的平衡态；
   - `setCylinder` 是单次移动热启动（拖动时暂停、松手提交一次），不是移动壁面/IBM。
 - 稳定包络：`U_inlet ∈ [0.01, 0.12]`、`tau ∈ [0.51, 2.0]`、`Re = U_inlet*2r/nu ≤ 77`（`nu=(tau-0.5)/3`）；站点默认 `200×80, U=0.08, tau=0.55, r=8, Re=76.8`。
-- 验证证据：原生 `tests/feature/cylinder2d_core` PASS，固定 100 步 checksum `379.688460098`；WASM `bench_wasm.mjs` 复现同一 checksum，约 31.2–31.5 MLUPs，`setCylinder` 约 0.94–0.97 ms/call。
+- 验证证据：FreeLB `dev` 上 `tests/feature/cylinder2d_core`、`tests/feature/snapshot`、`tests/feature/patch_bc` 均 PASS，固定 100 步 checksum `383.726530771`（`updateOutput()` 改由 `flbsnap::Snapshotter` 采样刷新后的 RHO/VELOCITY 字段，inlet 输出为给定剖面速度）；WASM `bench_wasm.mjs` 复现同一 checksum；经过 `FlatOutputSink` 快速路径与 `moment` 局部累加优化后约 45–47 MLUPs，`setCylinder` 约 0.98–1.01 ms/call。
 - 站点实现：中英文首页在线演示、WebGL2 速度/涡量渲染（2D canvas 回退）、粒子上下周期环绕、播放/暂停/重置、入口速度/`tau`/速度云图上限滑块（参数按稳定包络 clamp 并重置预热）、拖动圆柱松手提交、懒加载与错误覆盖层；demo 底部提供 GPL-3.0 与 FreeLB 源码说明。
 
 ## 1. 背景与目标
@@ -415,7 +415,7 @@ TODO：
 - [x] 无 WebGL2 时回退 2D canvas；WASM 加载失败显示错误覆盖层（无静态图降级）；
 - [x] 中英文文案同步；
 - [x] 纯静态产物，无 COOP/COEP/后端依赖（待随本次提交部署到 GitHub Pages）；
-- [x] 保留 GPL-3.0 许可证与 FreeLB 源码获取说明（demo 底部已含 GPL-3.0 声明和源码链接，manifest 记录来源）；
+- [x] 保留 GPL-3.0 许可证与 FreeLB 源码获取说明（demo 底部已含 GPL-3.0 声明和源码链接，`assets/demo/cylinder2d/LICENSE` 随产物分发，manifest 记录来源）；
 - [ ] 可选：把 FreeLB README 中的 3D/AMR 图像加入展示区，避免访客误以为 FreeLB 只有 2D 能力。
 
 ## 6. FreeLB 侧路线图
@@ -496,6 +496,6 @@ TODO：
 - [x] 支持鼠标点击拖动圆柱（松手提交单次热启动，交互行为已明确）；
 - [x] 求解结果来自 FreeLB 2D D2Q9 实现，原生与 WASM 100 步 checksum 一致；
 - [x] 有性能基准记录和降级方案（2D canvas 回退 + 错误覆盖层）；
-- [x] 中英文页面同步，许可证/源码说明齐全（demo 底部与 manifest 已含 GPL-3.0 与源码链接）；
+- [x] 中英文页面同步，许可证/源码说明齐全（demo 底部与 manifest 已含 GPL-3.0 与源码链接，许可证随产物分发）；
 - [x] FreeLB 侧保留可复现的构建、测试与参数说明；
-- [ ] 站点分支与 FreeLB 分支已提交并推送部署。
+- [x] 站点分支与 FreeLB 分支已提交并推送部署（GitHub Pages 发布分支为 `main`）。
