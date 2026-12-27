@@ -21,6 +21,7 @@ function assert(condition, message) {
 
 const manifest = JSON.parse(readFileSync(join(assetDir, 'manifest.json'), 'utf8'));
 assert(manifest.name === 'cylinder2d', 'unexpected manifest name');
+assert(manifest.cse === true, 'manifest should record a cse build');
 assert(typeof manifest.checksum100 === 'number', 'manifest missing checksum100');
 
 for (const [name, info] of Object.entries(manifest.files)) {

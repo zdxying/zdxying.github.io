@@ -2,10 +2,11 @@
   "name": "cylinder2d",
   "source": "https://github.com/zdxying/FreeLB",
   "example": "examples/cylinder2d",
-  "sourceCommit": "16911592052246f24f861ea1a2fee2fe2343ef3e",
+  "sourceCommit": "ede04856be05f4fcfdf5503f0fedbf742e545788",
   "sourceBranch": "dev",
   "emscripten": "3.1.6",
-  "checksum100": 383.726530771,
+  "cse": true,
+  "checksum100": 383.726543552,
   "license": "GPL-3.0-or-later",
   "files": {
     "cylinder2d.js": {
@@ -13,8 +14,8 @@
       "sha256": "e94b6099d82213bd1a9feaedcf85c443a8c8d05cd757993e032dd53598033afb"
     },
     "cylinder2d.wasm": {
-      "bytes": 230075,
-      "sha256": "e1a8beb1aed237dd78b40b34f3aca7d60f8be3946fe3d65d1b7980385a4cde49"
+      "bytes": 229553,
+      "sha256": "22ba2dce0229e21c2f8f824c81c4abd6066d980896f5cd7de4e5907dd287741d"
     },
     "LICENSE": {
       "bytes": 35148,

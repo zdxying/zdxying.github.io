@@ -13,9 +13,9 @@ Status: 已实施 / 站点已集成 | Updated: 2026-12-27 | Scope: 网站展示�
   - `js/demo/solver.js`：WASM 加载、C ABI 完整性校验、`CylinderSolver` 适配与预热步数计算；
   - `js/demo/renderer.js`：速度/涡量 LUT、WebGL2 渲染与 2D canvas 回退；
   - `js/demo/particles.js`：示踪粒子与拖动目标预览；
-  - `assets/demo/cylinder2d/manifest.json`：记录 FreeLB commit/分支、Emscripten 版本、100 步 checksum 与产物 sha256。
+  - `assets/demo/cylinder2d/manifest.json`：记录 FreeLB commit/分支、Emscripten 版本、cse 构建标记、100 步 checksum 与产物 sha256。
 - 同步与校验：
-  - `./scripts/sync-demo.sh [FreeLB目录]`：构建并复制 WASM 产物、写 manifest、运行冒烟校验；加 `--no-build` 可复用 FreeLB 现有构建产物；
+  - `./scripts/sync-demo.sh [FreeLB目录]`：准备 FreeLB cse 生成（`make tools` + `tools/cse gen`）、以 `-D_UNROLLFOR` 构建 WASM 并复制产物、写 manifest、运行冒烟校验；`--no-build` 复用现有构建，`--no-cse` 可退回普通循环路径；
   - `node scripts/verify-demo.mjs`：校验 manifest 文件 sha256、页面引用、中英文共享 markup、WASM 100 步 checksum、站点默认参数以及 `setCylinder`/`reset_with_params`。
 - FreeLB 侧核心位于公开仓库 `dev` 分支的 `examples/cylinder2d/`，`build_wasm.sh`（Emscripten 3.1.6）产出 ES module；站点使用同步后的 `assets/demo/cylinder2d/cylinder2d.{js,wasm}`，并随产物分发 `LICENSE`。
 - 边界与数值方案（与 FreeLB 文档一致）：
@@ -25,7 +25,7 @@ Status: 已实施 / 站点已集成 | Updated: 2026-12-27 | Scope: 网站展示�
   - 圆柱表面：bounce-back，碰撞前由分布函数刷新 `RHO/VELOCITY`；入口初始分布取给定速度剖面的平衡态；
   - `setCylinder` 是单次移动热启动（拖动时暂停、松手提交一次），不是移动壁面/IBM。
 - 稳定包络：`U_inlet ∈ [0.01, 0.12]`、`tau ∈ [0.51, 2.0]`、`Re = U_inlet*2r/nu ≤ 77`（`nu=(tau-0.5)/3`）；站点默认 `200×80, U=0.08, tau=0.55, r=8, Re=76.8`。
-- 验证证据：FreeLB `dev` 上 `tests/feature/cylinder2d_core`、`tests/feature/snapshot`、`tests/feature/patch_bc` 均 PASS，固定 100 步 checksum `383.726530771`（`updateOutput()` 改由 `flbsnap::Snapshotter` 采样刷新后的 RHO/VELOCITY 字段，inlet 输出为给定剖面速度）；WASM `bench_wasm.mjs` 复现同一 checksum；经过 `FlatOutputSink` 快速路径与 `moment` 局部累加优化后约 45–47 MLUPs，`setCylinder` 约 0.98–1.01 ms/call。
+- 验证证据：FreeLB `dev` 上 `tests/feature/cylinder2d_core`、`tests/feature/snapshot`、`tests/feature/patch_bc` 均 PASS；`updateOutput()` 改由 `flbsnap::Snapshotter` 采样刷新后的 RHO/VELOCITY 字段（inlet 输出为给定剖面速度），固定 100 步 checksum 为 `383.726543552`（cse 构建，浮点结合顺序差异，普通构建为 `383.726530771`，均在测试容差内）；WASM `bench_wasm.mjs` 复现 cse checksum，约 55–59 MLUPs，`setCylinder` 约 0.95–1.05 ms/call。
 - 站点实现：中英文首页在线演示、WebGL2 速度/涡量渲染（2D canvas 回退）、粒子上下周期环绕、播放/暂停/重置、入口速度/`tau`/速度云图上限滑块（参数按稳定包络 clamp 并重置预热）、拖动圆柱松手提交、懒加载与错误覆盖层；demo 底部提供 GPL-3.0 与 FreeLB 源码说明。
 
 ## 1. 背景与目标
@@ -473,7 +473,7 @@ TODO：
 ### 7.1 风险（2026-12-27 更新）
 
 - **Emscripten 兼容性**：已用 Emscripten 3.1.6 实测通过，`build_wasm.sh` 可复现；
-- **WASM 性能**：Node 基准约 31.2–31.5 MLUPs，`setCylinder` 约 0.94–0.97 ms/call，决策门通过；仍缺目标桌面浏览器实测记录；
+- **WASM 性能**：cse 构建 Node 基准约 55–59 MLUPs，`setCylinder` 约 0.95–1.05 ms/call，决策门通过；仍缺目标桌面浏览器实测记录；
 - **动态几何成本**：全量重建已满足交互目标；连续拖动/增量更新仍未实现；
 - **流场预热时间**：当前靠页面分块预热完成，未使用离线快照；
 - **连续拖动物理**：首版为松手后单次提交，不是移动壁面/IBM；
