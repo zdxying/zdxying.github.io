@@ -1,6 +1,32 @@
-# FreeLB 2D 圆柱绕流网页演示计划
+# FreeLB 2D 圆柱绕流网页演示
 
-Status: 计划稿 | Updated: 2026-12-26 | Scope: 网站展示用 2D 圆柱绕流实时 demo
+Status: 已实施 / 站点已集成 | Updated: 2026-12-27 | Scope: 网站展示用 2D 圆柱绕流实时 demo
+
+## 0. 实施现状（2026-12-27）
+
+> 物理边界、参数与性能口径以 FreeLB 仓库 `docs/cylinder-wake-demo-plan.md` 为准；本文档记录站点侧集成与维护架构。
+
+- 站点模块：
+  - `js/cylinder-demo.js`：demo 入口、状态与交互编排；
+  - `js/demo/config.js`：站点默认参数、显示默认值与资源路径；
+  - `js/demo/markup.js`：中英文共享的 demo DOM 与文案；`index.html` / `zh/index.html` 只保留 `<section id="demo"></section>` 占位；
+  - `js/demo/solver.js`：WASM 加载、C ABI 完整性校验、`CylinderSolver` 适配与预热步数计算；
+  - `js/demo/renderer.js`：速度/涡量 LUT、WebGL2 渲染与 2D canvas 回退；
+  - `js/demo/particles.js`：示踪粒子与拖动目标预览；
+  - `assets/demo/cylinder2d/manifest.json`：记录 FreeLB commit/分支、Emscripten 版本、100 步 checksum 与产物 sha256。
+- 同步与校验：
+  - `./scripts/sync-demo.sh [FreeLB目录]`：构建并复制 WASM 产物、写 manifest、运行冒烟校验；加 `--no-build` 可复用 FreeLB 现有构建产物；
+  - `node scripts/verify-demo.mjs`：校验 manifest 文件 sha256、页面引用、中英文共享 markup、WASM 100 步 checksum、站点默认参数以及 `setCylinder`/`reset_with_params`。
+- FreeLB 侧核心位于 `examples/cylinder2d/`，`build_wasm.sh`（Emscripten 3.1.6）产出 ES module；站点使用同步后的 `assets/demo/cylinder2d/cylinder2d.{js,wasm}`。
+- 边界与数值方案（与 FreeLB 文档一致）：
+  - 入口（左）：`bounceback::movingwall`，叠加 5% `sin(2*pi*y/ny)` 零净通量横向扰动以加速 Karman 尾迹起振；
+  - 出口（右）：定压（`rho=1`）bounce-back，速度由内部邻点外推；
+  - 上下边界：周期边界（`FixedPeriodicBoundaryManager`），halo 行标记为 `HaloFlag` 避免被误判为壁面；
+  - 圆柱表面：bounce-back，碰撞前由分布函数刷新 `RHO/VELOCITY`；入口初始分布取给定速度剖面的平衡态；
+  - `setCylinder` 是单次移动热启动（拖动时暂停、松手提交一次），不是移动壁面/IBM。
+- 稳定包络：`U_inlet ∈ [0.01, 0.12]`、`tau ∈ [0.51, 2.0]`、`Re = U_inlet*2r/nu ≤ 77`（`nu=(tau-0.5)/3`）；站点默认 `200×80, U=0.08, tau=0.55, r=8, Re=76.8`。
+- 验证证据：原生 `tests/feature/cylinder2d_core` PASS，固定 100 步 checksum `379.688460098`；WASM `bench_wasm.mjs` 复现同一 checksum，约 31.2–31.5 MLUPs，`setCylinder` 约 0.94–0.97 ms/call。
+- 站点实现：中英文首页在线演示、WebGL2 速度/涡量渲染（2D canvas 回退）、粒子上下周期环绕、播放/暂停/重置、入口速度/`tau`/速度云图上限滑块（参数按稳定包络 clamp 并重置预热）、拖动圆柱松手提交、懒加载与错误覆盖层；demo 底部提供 GPL-3.0 与 FreeLB 源码说明。
 
 ## 1. 背景与目标
 
@@ -109,14 +135,13 @@ FreeLB 侧是本期的主要工作量。建议按以下工作包推进，每个�
 
 目标：在 FreeLB 仓库中先有一个可运行、可验证的静态圆柱通道算例，作为后续 WASM/GPU 实现的参考。
 
-基于现有代码：
+最终实现（2026-12-27，取代原模板设想）：
 
-- 以 `examples/openboundary2d/openbd2d.cpp` 为通道边界模板：
-  - D2Q9 + BGK + `equilibrium::SecondOrder`；
-  - 左侧入口：`bounceback::movingwall`；
-  - 右侧出口：`bounceback::anti_pressure`；
-  - 上下壁面：`bounceback::normal`；
-  - 入口速度场固定为 `U_Wall`，出口使用 `RhoUTask`。
+- D2Q9 + BGK + `equilibrium::SecondOrder`；
+- 左侧入口：`bounceback::movingwall`，入口速度叠加 5% `sin(2*pi*y/ny)` 零净通量扰动；
+- 右侧出口：定压（`rho=1`）bounce-back + 内部邻点速度外推（原 `anti_pressure` 与零梯度出口因漂移/失稳被替换）；
+- 上下边界：周期边界（`FixedPeriodicBoundaryManager`），不再使用 `bounceback::normal` 壁面；
+- 入口速度场固定为入口剖面，出口使用 `RhoUTask`；bounce-back 表面单元碰撞前刷新 `RHO/VELOCITY`。
 - 圆柱障碍：
   - `src/geometry/basic_shape2d.h` 已有 `Circle<T>`；
   - 将圆柱覆盖单元标记为 `VoidFlag`；
@@ -127,22 +152,20 @@ FreeLB 侧是本期的主要工作量。建议按以下工作包推进，每个�
   - `BlockGeometry2D(Ni, Nj, 1, cavity, Cell_Len)`；
   - `FLOAT_TYPE=float`；
   - 不启用 MPI/CUDA/OpenMP/xcore。
-- 建议初始参数（后续通过实验调整）：
-  - 网格：`320×128` 或 `400×160`；
-  - 圆柱直径：约 16–20 格；
-  - 入口速度：约 `0.05–0.08` 格子单位；
-  - `tau ≈ 0.52–0.55`，对应 Re 约 50–100；
-  - 入口/出口/上下壁面留出足够缓冲距离。
+- 最终选定参数：
+  - 站点默认：`200×80`，圆柱 `r=8`（直径 16 格），`U=0.08`，`tau=0.55`，`Re=76.8`；
+  - 稳定包络：`U ∈ [0.01, 0.12]`，`tau ∈ [0.51, 2.0]`，`Re ≤ 77`；
+  - 圆柱与上下/进出口保持至少 `max(r, 4)` 格净距。
 
 TODO：
 
-- [ ] 新建 `examples/cylinder2d/`（或等价目录），包含 `.cpp`、`.ini`、`Makefile`；
-- [ ] 实现静态圆柱的 flag 绘制与边界标记；
-- [ ] 验证单块路径下 `Stream`、边界应用、`FullCommunicate` 的行为；
-- [ ] 输出速度场/涡量/染料（如需要）用于人工检查尾迹形态；
-- [ ] 确认数值稳定（无 NaN/发散），记录可用参数组合；
-- [ ] 记录原生性能基准（Mcells/s）和流场预热所需步数；
-- [ ] 可选的离线快照导出：保存已发展的流场（rho/velocity/pop）供网页热启动使用。
+- [x] 新建 `examples/cylinder2d/`（或等价目录），包含 `.cpp`、`.ini`、`Makefile`；
+- [x] 实现静态圆柱的 flag 绘制与边界标记；
+- [x] 验证单块路径下 `Stream`、边界应用、`FullCommunicate` 的行为；
+- [x] 输出速度场/涡量/染料（如需要）用于人工检查尾迹形态；
+- [x] 确认数值稳定（无 NaN/发散），记录可用参数组合；
+- [x] 记录原生性能基准（Mcells/s）和流场预热所需步数；
+- [ ] 可选的离线快照导出：当前站点预热路径已够用，未实现。
 
 验收条件：
 
@@ -176,12 +199,12 @@ TODO：
 
 TODO：
 
-- [ ] 设计 `Cylinder2DSim` 公共接口（C++ header + 实现）；
-- [ ] 将 `openboundary2d` 的初始化/步进逻辑迁移到类中；
-- [ ] 增加无文件 IO 的最小构建目标；
-- [ ] 增加原生单元测试或校验脚本，固定一个短步数结果；
-- [ ] 确认 `FLOAT_TYPE=float` 与默认 `double` 的行为差异可接受；
-- [ ] 提供导出速度场/mask 的调试接口。
+- [x] 设计 `Cylinder2DSim` 公共接口（C++ header + 实现）；
+- [x] 将 `openboundary2d` 的初始化/步进逻辑迁移到类中；
+- [x] 增加无文件 IO 的最小构建目标；
+- [x] 增加原生单元测试或校验脚本，固定一个短步数结果；
+- [x] 确认 `FLOAT_TYPE=float` 与默认 `double` 的行为差异可接受；
+- [x] 提供导出速度场/mask 的调试接口。
 
 验收条件：
 
@@ -216,13 +239,13 @@ TODO：
 
 TODO：
 
-- [ ] 实现基础 flag 保存与全量恢复；
-- [ ] 实现 `setCylinder()` 重绘圆柱并重建 `NS_BB` 边界列表；
-- [ ] 实现变化单元（尤其 solid → fluid）的初始化/热启动策略；
-- [ ] 增加圆柱中心/半径 clamp 逻辑；
-- [ ] 测量全量重建耗时；若超过目标，增加局部增量更新路径；
-- [ ] 验证连续多次移动圆柱不产生 NaN、不遗留旧障碍边界；
-- [ ] 明确 `reset()` 与 `setCylinder()` 的区别和组合语义。
+- [x] 实现基础 flag 保存与全量恢复；
+- [x] 实现 `setCylinder()` 重绘圆柱并重建边界列表（含周期表）；
+- [x] 实现变化单元（尤其 solid → fluid）的初始化/热启动策略；
+- [x] 增加圆柱中心/半径 clamp 逻辑；
+- [x] 测量全量重建耗时（约 0.94–0.97 ms/call），满足交互目标；
+- [x] 验证连续多次移动圆柱不产生 NaN、不遗留旧障碍边界；
+- [x] 明确 `reset()` 与 `setCylinder()` 的区别和组合语义。
 
 验收条件：
 
@@ -266,13 +289,13 @@ sim_get_dims()
 
 TODO：
 
-- [ ] 编写最小 WASM 入口 `wasm_api.cpp`；
-- [ ] 编写构建脚本（`em++` 参数、产物输出目录、可选 `-msimd128` 开关）；
-- [ ] 处理 `std::cout`/`exit`/异常/内存增长等 Emscripten 兼容问题；
-- [ ] 导出速度场/mask 的线性内存布局并写清文档；
-- [ ] 用 Node 或简单 HTML 做加载测试；
-- [ ] 对比原生 FreeLB 与 WASM 在固定步数后的速度场，确认数值一致/误差可接受；
-- [ ] 记录 WASM 产物大小、初始化时间、步进性能。
+- [x] 编写最小 WASM 入口 `wasm_api.cpp`；
+- [x] 编写构建脚本（`em++` 参数、产物输出目录、可选 `-msimd128` 开关）；
+- [x] 处理 `std::cout`/`exit`/异常/内存增长等 Emscripten 兼容问题；
+- [x] 导出速度场/mask 的线性内存布局并写清文档；
+- [x] 用 Node 或简单 HTML 做加载测试；
+- [x] 对比原生 FreeLB 与 WASM 在固定步数后的速度场（100 步 checksum 一致）；
+- [x] 记录 WASM 产物大小、初始化时间、步进性能。
 
 验收条件：
 
@@ -300,10 +323,10 @@ TODO：
 
 TODO：
 
-- [ ] 编写可重复的性能测试脚本/页面；
-- [ ] 在目标桌面浏览器上记录结果；
-- [ ] 形成简短基准报告，明确选择 WASM 还是 GPU LBM；
-- [ ] 若转 GPU LBM，保留同一 `SolverBackend` 接口。
+- [x] 编写可重复的性能测试脚本/页面；
+- [ ] 在目标桌面浏览器上记录结果（当前仅有 Node 基准与浏览器冒烟页）；
+- [x] 形成简短基准报告，决策门通过，继续 WASM 路线；
+- [x] 若转 GPU LBM，保留同一 `SolverBackend` 接口（未转）。
 
 ### 4.6 P1：流场预热/热启动优化
 
@@ -334,7 +357,7 @@ TODO：
 
 TODO：
 
-- [ ] 评估是否必须在首版支持逐帧连续拖动；
+- [x] 评估是否必须在首版支持逐帧连续拖动（首版采用松手提交单次移动）；
 - [ ] 增量更新 flag/boundary 列表；
 - [ ] 研究/实现移动壁面条件与稳定性处理；
 - [ ] 对比连续拖动与静止放置的尾迹差异，确定展示可接受性。
@@ -359,19 +382,40 @@ TODO：
 - [ ] 实现连续拖动下的稳定性处理；
 - [ ] 评估是否提供 WebGPU 版本（可选）。
 
+### 4.9 P2 / TODO：可变模拟分辨率挡位（0.5x / 1x / 2x / 4x）
+
+状态：TODO，暂不实施。目标是在保持 200:80 长宽比的前提下提供 `100×40 / 200×80 / 400×160 / 800×320` 四挡分辨率。
+
+- FreeLB 侧 `Cylinder2DSim` 和 `sim_create(nx, ny, ...)` 已按传入尺寸动态分配，无固定尺寸限制；切换分辨率需站点侧 `sim_destroy()` 后重新 `sim_create()`。
+- 站点侧需将模块级 `PARAMS/OWNED`、typed array、渲染缓冲、粒子、拖动 clamp 和预热逻辑改为动态；增加挡位选择器，并按 `Re=76.8` 同步缩放半径和 `tau`：
+  - 0.5x：`100×40`，`r=4`，`tau≈0.525`，预热约 1250 步；
+  - 1x：`200×80`，`r=8`，`tau=0.55`，预热约 2500 步；
+  - 2x：`400×160`，`r=16`，`tau≈0.60`，预热约 5000 步；
+  - 4x：`800×320`，`r=32`，`tau≈0.70`，预热约 10000 步。
+- 性能风险：2x 预热约 10 秒级；4x 约 256k 单元，预热约 80 秒级且单帧成本约为 1x 的 16 倍，需要限制/提示或额外热启动方案。
+- 建议先支持 `0.5x / 1x / 2x`，`4x` 作为高精度慢速模式。
+
+TODO：
+
+- [ ] 站点侧重构动态分辨率状态与求解器生命周期；
+- [ ] 增加分辨率挡位 UI，并处理半径/`tau`/预热步数联动；
+- [ ] 拖动 clamp 改用动态几何参数并回读 `sim_get_radius()`；
+- [ ] 真实浏览器验证各挡稳定性、预热耗时与帧率；
+- [ ] 可选：FreeLB 侧补充多分辨率 smoke/benchmark。
+
 ## 5. 网站侧工作（配合项）
 
 网站侧不是本期 FreeLB 侧的重点，但需要与 FreeLB 侧接口对齐：
 
-- [ ] 新增演示页面或区块（例如 `demo/cylinder.html` 或首页新 section），从 FreeLB 卡片链接；
-- [ ] WebGL2 渲染速度场：速度大小热图 + 涡量/流线/粒子（可切换）；
-- [ ] 鼠标坐标到模拟网格映射、圆柱拖动、安全区域 clamp；
-- [ ] 控制项：播放/暂停、重置、速度/Re 调节、显示模式；
-- [ ] 懒加载 WASM/JS，显示加载状态；
-- [ ] 无 WebGL2/WASM 或移动端时的降级提示/静态图；
-- [ ] 中英文文案同步；
-- [ ] 纯静态产物部署到 GitHub Pages，无 COOP/COEP/后端依赖；
-- [ ] 保留 GPL-3.0 许可证与 FreeLB 源码获取说明；
+- [x] 新增演示区块（首页 `#demo`），从 FreeLB 卡片链接；
+- [x] WebGL2 渲染速度场：速度大小热图 + 涡量 + 粒子（可切换，2D canvas 回退）；
+- [x] 鼠标坐标到模拟网格映射、圆柱拖动、安全区域 clamp；
+- [x] 控制项：播放/暂停、重置、每帧步数、入口速度/`tau` 调节、显示模式；
+- [x] 懒加载 WASM/JS，显示加载/预热进度；
+- [x] 无 WebGL2 时回退 2D canvas；WASM 加载失败显示错误覆盖层（无静态图降级）；
+- [x] 中英文文案同步；
+- [x] 纯静态产物，无 COOP/COEP/后端依赖（待随本次提交部署到 GitHub Pages）；
+- [x] 保留 GPL-3.0 许可证与 FreeLB 源码获取说明（demo 底部已含 GPL-3.0 声明和源码链接，manifest 记录来源）；
 - [ ] 可选：把 FreeLB README 中的 3D/AMR 图像加入展示区，避免访客误以为 FreeLB 只有 2D 能力。
 
 ## 6. FreeLB 侧路线图
@@ -426,31 +470,32 @@ TODO：
 
 ## 7. 风险与待确认事项
 
-### 7.1 风险
+### 7.1 风险（2026-12-27 更新）
 
-- **Emscripten 兼容性**：当前环境未安装 emsdk，FreeLB 模板代码在 Emscripten 下的编译/运行需要实测；
-- **WASM 性能不确定**：单线程 WASM 在目标桌面上的 Mcells/s 需通过最小原型确认；
-- **动态几何成本**：每次 `setCylinder()` 全量扫描/重建边界列表可能造成交互卡顿，需要测量并视情况做增量更新；
-- **流场预热时间**：从静止启动到形成可见尾迹需要较多步数，需通过快照/快速推进优化；
-- **连续拖动物理**：移动障碍的准确模拟需要移动壁面/IBM，第一版应控制预期；
-- **浏览器/GPU 兼容性**：若转 GPU LBM，WebGL2 浮点纹理和精度需验证；WebGPU 兼容性较弱；
-- **GPL-3.0 分发**：WASM 产物分发需保留许可证和源码获取说明。
+- **Emscripten 兼容性**：已用 Emscripten 3.1.6 实测通过，`build_wasm.sh` 可复现；
+- **WASM 性能**：Node 基准约 31.2–31.5 MLUPs，`setCylinder` 约 0.94–0.97 ms/call，决策门通过；仍缺目标桌面浏览器实测记录；
+- **动态几何成本**：全量重建已满足交互目标；连续拖动/增量更新仍未实现；
+- **流场预热时间**：当前靠页面分块预热完成，未使用离线快照；
+- **连续拖动物理**：首版为松手后单次提交，不是移动壁面/IBM；
+- **浏览器兼容性**：WebGL2 不可用时回退 2D canvas；移动端未做专门性能优化；
+- **GPL-3.0 分发**：demo 底部与 manifest 已补充 GPL-3.0 声明、源码链接和来源元数据。
 
-### 7.2 待确认事项
+### 7.2 已确认事项
 
-1. **FreeLB 侧源码位置**：`Cylinder2DSim`/WASM wrapper 是放在 FreeLB 仓库（推荐，便于同步维护），还是放站点仓库？
-2. **WASM 构建产物**：是否接受在站点仓库提交预编译 `.wasm`/JS（无需在部署环境安装 Emscripten）？
-3. **交互第一版行为**：拖动圆柱时是“节流重建 + 热启动”，还是“松手后提交重建”？两者体验和实现复杂度不同。
-4. **视觉呈现**：首版速度场默认用速度大小热图、涡量，还是流线/粒子？是否需要同时展示速度矢量和染料尾迹？
-5. **初始流场**：是否接受在网站中嵌入一个离线预计算的中心圆柱快照作为初始场，以缩短启动时间？
-6. **性能不达标时的取舍**：是否接受为了流畅度把演示从“直接运行 FreeLB C++”切换为“WebGL2 上实现相同的 D2Q9 模型”？
+1. **FreeLB 侧源码位置**：放在 FreeLB 仓库 `examples/cylinder2d/`，站点通过构建产物同步；
+2. **WASM 构建产物**：站点仓库直接提交预编译 `.wasm`/JS（部署环境无需 Emscripten）；
+3. **交互第一版行为**：拖动时暂停计算，松手提交一次 `sim_set_cylinder`；
+4. **视觉呈现**：速度大小热图 / 涡量可切换，叠加粒子；
+5. **初始流场**：未嵌入离线快照，使用页面分块预热；
+6. **性能取舍**：WASM 路线通过决策门，未切换 GPU LBM。
 
 ## 8. 首版完成定义（Definition of Done）
 
-- 网站新增 2D 圆柱绕流实时 demo，纯静态部署，无后端；
-- 桌面端可实时计算并渲染速度场，支持暂停/重置；
-- 支持鼠标点击拖动圆柱（第一版允许节流重建/热启动，需明确交互行为）；
-- 求解结果来自 FreeLB 2D D2Q9 实现，并完成原生 vs WASM（或 GPU LBM）数值对比记录；
-- 有性能基准记录和降级方案；
-- 中英文页面同步，许可证/源码说明齐全；
-- FreeLB 侧保留可复现的构建、测试与参数说明。
+- [x] 网站新增 2D 圆柱绕流实时 demo，纯静态部署，无后端；
+- [x] 桌面端可实时计算并渲染速度场，支持暂停/重置；
+- [x] 支持鼠标点击拖动圆柱（松手提交单次热启动，交互行为已明确）；
+- [x] 求解结果来自 FreeLB 2D D2Q9 实现，原生与 WASM 100 步 checksum 一致；
+- [x] 有性能基准记录和降级方案（2D canvas 回退 + 错误覆盖层）；
+- [x] 中英文页面同步，许可证/源码说明齐全（demo 底部与 manifest 已含 GPL-3.0 与源码链接）；
+- [x] FreeLB 侧保留可复现的构建、测试与参数说明；
+- [ ] 站点分支与 FreeLB 分支已提交并推送部署。

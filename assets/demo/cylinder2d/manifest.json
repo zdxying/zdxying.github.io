@@ -1,0 +1,20 @@
+{
+  "name": "cylinder2d",
+  "source": "https://github.com/zdxying/FreeLB",
+  "example": "examples/cylinder2d",
+  "sourceCommit": "6db811171d04032df295f3a25732dc34bc24f265",
+  "sourceBranch": "feat/cylinder-wake-demo",
+  "emscripten": "3.1.6",
+  "checksum100": 379.688460098,
+  "license": "GPL-3.0-or-later",
+  "files": {
+    "cylinder2d.js": {
+      "bytes": 75880,
+      "sha256": "12040c2bb9d17064e629c8f5d063b646da1c9fb73bf4d6fdb0748e18399f3b61"
+    },
+    "cylinder2d.wasm": {
+      "bytes": 218723,
+      "sha256": "55733fdb2dd7be270dc4254536171886ee7995dbafaa77329c05d698ebdf70d3"
+    }
+  }
+}

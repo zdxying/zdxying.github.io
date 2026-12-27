@@ -1,96 +1,16 @@
 /* ============ FreeLB 2D cylinder wake live demo ============ */
 
-const LANG = (document.documentElement.lang || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
-const TEXT = {
-  en: {
-    loading: 'Loading FreeLB WASM...',
-    warming: (p) => `Warming up flow ${p}%...`,
-    resetting: (p) => `Resetting flow ${p}%...`,
-    error: (e) => `Demo unavailable: ${e}`,
-    play: 'Play',
-    pause: 'Pause',
-    stats: (nx, ny, mlups, step) =>
-      `${nx}×${ny} · D2Q9 · ${mlups.toFixed(1)} MLUPs · step ${step}`,
-    statsIdle: (nx, ny) => `${nx}×${ny} · D2Q9 · WASM`,
-    params: (u, tau, nu, re) =>
-      `U_inlet ${u.toFixed(3)} · τ ${tau.toFixed(3)} · ν ${nu.toFixed(4)} · Re ${re.toFixed(1)}`,
-  },
-  zh: {
-    loading: '正在加载 FreeLB WASM...',
-    warming: (p) => `正在预热流场 ${p}%...`,
-    resetting: (p) => `正在重置流场 ${p}%...`,
-    error: (e) => `演示暂不可用：${e}`,
-    play: '继续',
-    pause: '暂停',
-    stats: (nx, ny, mlups, step) =>
-      `${nx}×${ny} · D2Q9 · ${mlups.toFixed(1)} MLUPs · 步数 ${step}`,
-    statsIdle: (nx, ny) => `${nx}×${ny} · D2Q9 · WASM`,
-    params: (u, tau, nu, re) =>
-      `入口速度 ${u.toFixed(3)} · τ ${tau.toFixed(3)} · ν ${nu.toFixed(4)} · Re ${re.toFixed(1)}`,
-  },
-}[LANG];
-
-const PARAMS = {
-  nx: 200,
-  ny: 80,
-  uInlet: 0.08,
-  tau: 0.55,
-  radius: 8,
-  cx: 50,
-  cy: 40,
-};
-const PREHEAT_STEPS = 2500;
-const OWNED = PARAMS.nx * PARAMS.ny;
-const VMAX = 0.05;
-const VORT_MAX = 0.02;
-
-function preheatStepsFor(uInlet) {
-  const u = Math.max(0.01, Number(uInlet) || 0.08);
-  const steps = Math.round(PREHEAT_STEPS * 0.08 / u);
-  return Math.max(1200, Math.min(6000, steps));
-}
-
-const SPEED_STOPS = [
-  [8, 14, 32], [20, 60, 140], [0, 170, 210],
-  [70, 230, 170], [250, 225, 60], [255, 120, 40],
-];
-const VORT_NEG_STOPS = [[10, 16, 32], [20, 90, 180], [30, 200, 230], [190, 245, 255]];
-const VORT_POS_STOPS = [[10, 16, 32], [150, 60, 20], [255, 160, 40], [255, 240, 180]];
-
-function makeLut(stops, size) {
-  const lut = new Uint8Array(size * 3);
-  for (let i = 0; i < size; ++i) {
-    const t = size === 1 ? 0 : i / (size - 1);
-    const x = t * (stops.length - 1);
-    const k = Math.min(stops.length - 2, Math.floor(x));
-    const f = x - k;
-    const a = stops[k];
-    const b = stops[k + 1];
-    lut[3 * i] = Math.round(a[0] + (b[0] - a[0]) * f);
-    lut[3 * i + 1] = Math.round(a[1] + (b[1] - a[1]) * f);
-    lut[3 * i + 2] = Math.round(a[2] + (b[2] - a[2]) * f);
-  }
-  return lut;
-}
-
-const SPEED_LUT = makeLut(SPEED_STOPS, 256);
-const VORT_LUT = (() => {
-  const lut = new Uint8Array(512 * 3);
-  const neg = makeLut(VORT_NEG_STOPS, 256);
-  const pos = makeLut(VORT_POS_STOPS, 256);
-  for (let i = 0; i < 512; ++i) {
-    const t = (i / 511) * 2 - 1;
-    const src = t >= 0 ? pos : neg;
-    const idx = Math.min(255, Math.round(Math.abs(t) * 255)) * 3;
-    lut[3 * i] = src[idx];
-    lut[3 * i + 1] = src[idx + 1];
-    lut[3 * i + 2] = src[idx + 2];
-  }
-  return lut;
-})();
+import { DEFAULT_PARAMS, DEFAULT_DISPLAY, DEMO_ASSETS } from './demo/config.js';
+import { LANG, TEXT, renderDemoMarkup } from './demo/markup.js';
+import { CylinderSolver, loadSolverModule, preheatStepsFor } from './demo/solver.js';
+import { FieldRenderer } from './demo/renderer.js';
+import { ParticleSystem } from './demo/particles.js';
 
 (function initDemo() {
   const section = document.getElementById('demo');
+  if (!section) return;
+  section.innerHTML = renderDemoMarkup(LANG);
+
   const stage = document.getElementById('demo-stage');
   const canvas = document.getElementById('demo-canvas');
   const particlesCanvas = document.getElementById('demo-particles');
@@ -104,44 +24,34 @@ const VORT_LUT = (() => {
   const speedRange = document.getElementById('demo-speed');
   const speedVal = document.getElementById('demo-speed-val');
   const particlesToggle = document.getElementById('demo-particles-toggle');
+  const vmaxRange = document.getElementById('demo-vmax');
+  const vmaxVal = document.getElementById('demo-vmax-val');
   const uRange = document.getElementById('demo-u');
   const uVal = document.getElementById('demo-u-val');
   const tauRange = document.getElementById('demo-tau');
   const tauVal = document.getElementById('demo-tau-val');
   const paramReadout = document.getElementById('demo-param-readout');
 
-  if (!section || !stage || !canvas || !overlay) return;
+  if (!stage || !canvas || !overlay) return;
 
-  const { nx, ny } = PARAMS;
-  const colorBuf = new Uint8Array(OWNED * 4);
-  const particleCtx = particlesCanvas ? particlesCanvas.getContext('2d') : null;
-
-  let Module = null;
-  let handle = 0;
+  const params = { ...DEFAULT_PARAMS };
+  let solver = null;
+  let renderer = null;
+  let particles = null;
   let ready = false;
   let busy = false;
   let running = true;
-  let stepsPerFrame = 6;
+  let stepsPerFrame = DEFAULT_DISPLAY.stepsPerFrame;
   let mode = 'speed';
+  let speedMax = DEFAULT_DISPLAY.speedMax;
   let pendingCylinder = null;
   let dragTarget = null;
   let dragging = false;
-  let particles = [];
-  let particlesEnabled = true;
   let smoothMlups = 0;
   let lastStatsAt = 0;
   let started = false;
   let pendingParams = null;
   let paramTimer = null;
-
-  let gl = null;
-  let tex = null;
-  let vao = null;
-  let prog = null;
-  let ctx2d = null;
-  let fallbackCanvas = null;
-  let fallbackCtx = null;
-  let imageData = null;
 
   function setOverlay(text, pct, hidden) {
     overlayText.textContent = text;
@@ -154,26 +64,15 @@ const VORT_LUT = (() => {
     setOverlay(TEXT.error(e && e.message ? e.message : String(e)), 0, false);
   }
 
-  function velocityView() {
-    const ptr = Module._sim_get_velocity_ptr(handle);
-    return new Float32Array(Module.HEAPF32.buffer, ptr, 2 * OWNED);
-  }
-
-  function maskView() {
-    const ptr = Module._sim_get_mask_ptr(handle);
-    return new Uint8Array(Module.HEAPF32.buffer, ptr, OWNED);
-  }
-
   function updateStats(force) {
     if (!statsEl) return;
     const now = performance.now();
     if (!force && now - lastStatsAt < 300) return;
     lastStatsAt = now;
-    if (!Module || !handle) return;
-    const step = Module._sim_get_step_count(handle);
+    if (!solver || !ready) return;
     statsEl.textContent = smoothMlups > 0
-      ? TEXT.stats(nx, ny, smoothMlups, step)
-      : TEXT.statsIdle(nx, ny);
+      ? TEXT.stats(solver.nx, solver.ny, smoothMlups, solver.stepCount)
+      : TEXT.statsIdle(solver.nx, solver.ny);
   }
 
   function updatePlayLabel() {
@@ -181,41 +80,35 @@ const VORT_LUT = (() => {
   }
 
   function updateParamReadout() {
-    if (!Module || !handle) return;
-    const u = Module._sim_get_u_inlet(handle);
-    const tau = Module._sim_get_tau(handle);
-    const nu = Module._sim_get_viscosity(handle);
-    const re = Module._sim_get_re(handle);
-    if (uRange) uRange.value = u.toFixed(3);
-    if (uVal) uVal.textContent = u.toFixed(3);
-    if (tauRange) tauRange.value = tau.toFixed(3);
-    if (tauVal) tauVal.textContent = tau.toFixed(3);
-    if (paramReadout) paramReadout.textContent = TEXT.params(u, tau, nu, re);
+    if (!solver) return;
+    const p = solver.params();
+    if (uRange) uRange.value = p.u.toFixed(3);
+    if (uVal) uVal.textContent = p.u.toFixed(3);
+    if (tauRange) tauRange.value = p.tau.toFixed(3);
+    if (tauVal) tauVal.textContent = p.tau.toFixed(3);
+    if (paramReadout) paramReadout.textContent = TEXT.params(p.u, p.tau, p.nu, p.re);
   }
 
   function configureParamControls() {
-    const minU = Module._sim_get_min_u_inlet();
-    const maxU = Module._sim_get_max_u_inlet();
-    const minTau = Module._sim_get_min_tau();
-    const maxTau = Module._sim_get_max_tau();
+    const limits = solver.limits();
     if (uRange) {
-      uRange.min = String(minU);
-      uRange.max = String(maxU);
+      uRange.min = String(limits.minU);
+      uRange.max = String(limits.maxU);
       uRange.step = '0.001';
-      uRange.title = `U_inlet ${minU}–${maxU}`;
+      uRange.title = `U_inlet ${limits.minU}–${limits.maxU}`;
     }
     if (tauRange) {
-      tauRange.min = String(minTau);
-      tauRange.max = String(maxTau);
+      tauRange.min = String(limits.minTau);
+      tauRange.max = String(limits.maxTau);
       tauRange.step = '0.001';
-      tauRange.title = `tau ${minTau}–${maxTau}`;
+      tauRange.title = `tau ${limits.minTau}–${limits.maxTau}`;
     }
     updateParamReadout();
   }
 
   function readParamSliders() {
-    const u = uRange ? parseFloat(uRange.value) : Module._sim_get_u_inlet(handle);
-    const tau = tauRange ? parseFloat(tauRange.value) : Module._sim_get_tau(handle);
+    const u = uRange ? parseFloat(uRange.value) : solver.uInlet;
+    const tau = tauRange ? parseFloat(tauRange.value) : solver.tau;
     return { u, tau };
   }
 
@@ -233,10 +126,10 @@ const VORT_LUT = (() => {
     running = false;
     busy = true;
     setOverlay(TEXT.resetting(0), 0, false);
-    Module._sim_reset_with_params(handle, req.u, req.tau);
+    solver.resetWithParams(req.u, req.tau);
     updateParamReadout();
-    initParticles();
-    await warmup(preheatStepsFor(Module._sim_get_u_inlet(handle)), 'reset');
+    particles.reset(solver.nx, solver.ny);
+    await warmup(preheatStepsFor(solver.uInlet, solver.radius), 'reset');
     busy = false;
     running = wasRunning;
     updatePlayLabel();
@@ -244,261 +137,9 @@ const VORT_LUT = (() => {
     updateStats(true);
   }
 
-  function initWebGL() {
-    gl = canvas.getContext('webgl2', {
-      alpha: false, antialias: false, depth: false, stencil: false,
-      preserveDrawingBuffer: false,
-    });
-    if (!gl) return false;
-    const vsSrc = `#version 300 es
-      in vec2 a_pos;
-      out vec2 v_uv;
-      void main() {
-        v_uv = a_pos * 0.5 + 0.5;
-        gl_Position = vec4(a_pos, 0.0, 1.0);
-      }`;
-    const fsSrc = `#version 300 es
-      precision highp float;
-      uniform sampler2D u_tex;
-      in vec2 v_uv;
-      out vec4 outColor;
-      void main() {
-        outColor = texture(u_tex, v_uv);
-      }`;
-    function compile(type, src) {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        const log = gl.getShaderInfoLog(sh);
-        gl.deleteShader(sh);
-        throw new Error(`shader compile failed: ${log}`);
-      }
-      return sh;
-    }
-    const vs = compile(gl.VERTEX_SHADER, vsSrc);
-    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-    prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      throw new Error(`program link failed: ${gl.getProgramInfoLog(prog)}`);
-    }
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
-
-    vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'a_pos');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-    tex = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.useProgram(prog);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_tex'), 0);
-    return true;
-  }
-
-  function initRenderer() {
-    try {
-      if (initWebGL()) return;
-    } catch (e) {
-      console.warn('WebGL2 init failed, using 2D canvas fallback:', e);
-      gl = null;
-    }
-    ctx2d = canvas.getContext('2d');
-    fallbackCanvas = document.createElement('canvas');
-    fallbackCanvas.width = nx;
-    fallbackCanvas.height = ny;
-    fallbackCtx = fallbackCanvas.getContext('2d');
-    imageData = fallbackCtx.createImageData(nx, ny);
-  }
-
-  function buildColorBuffer(vel, mask) {
-    const isSpeed = mode === 'speed';
-    for (let j = 0; j < ny; ++j) {
-      const row = j * nx;
-      for (let i = 0; i < nx; ++i) {
-        const idx = row + i;
-        const out = idx * 4;
-        if (mask[idx]) {
-          colorBuf[out] = 16;
-          colorBuf[out + 1] = 22;
-          colorBuf[out + 2] = 36;
-          colorBuf[out + 3] = 255;
-          continue;
-        }
-        if (isSpeed) {
-          const u = vel[2 * idx];
-          const v = vel[2 * idx + 1];
-          const t = Math.min(1, Math.hypot(u, v) / VMAX);
-          const k = Math.round(t * 255) * 3;
-          colorBuf[out] = SPEED_LUT[k];
-          colorBuf[out + 1] = SPEED_LUT[k + 1];
-          colorBuf[out + 2] = SPEED_LUT[k + 2];
-        } else {
-          let vort = 0;
-          if (i > 0 && i < nx - 1 && j > 0 && j < ny - 1) {
-            const il = idx - 1;
-            const ir = idx + 1;
-            const id = idx - nx;
-            const iu = idx + nx;
-            if (!mask[il] && !mask[ir] && !mask[id] && !mask[iu]) {
-              vort = 0.5 * (vel[2 * ir + 1] - vel[2 * il + 1]) -
-                     0.5 * (vel[2 * iu] - vel[2 * id]);
-            }
-          }
-          const t = Math.max(-1, Math.min(1, vort / VORT_MAX));
-          const k = Math.round((t * 0.5 + 0.5) * 511) * 3;
-          colorBuf[out] = VORT_LUT[k];
-          colorBuf[out + 1] = VORT_LUT[k + 1];
-          colorBuf[out + 2] = VORT_LUT[k + 2];
-        }
-        colorBuf[out + 3] = 255;
-      }
-    }
-  }
-
-  function renderColorBuffer() {
-    if (gl) {
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, nx, ny, 0, gl.RGBA, gl.UNSIGNED_BYTE, colorBuf);
-      gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    } else if (ctx2d && fallbackCanvas && imageData) {
-      const rowBytes = nx * 4;
-      for (let y = 0; y < ny; ++y) {
-        const srcRow = (ny - 1 - y) * rowBytes;
-        const dstRow = y * rowBytes;
-        imageData.data.set(colorBuf.subarray(srcRow, srcRow + rowBytes), dstRow);
-      }
-      fallbackCtx.putImageData(imageData, 0, 0);
-      ctx2d.imageSmoothingEnabled = true;
-      ctx2d.drawImage(fallbackCanvas, 0, 0, canvas.width, canvas.height);
-    }
-  }
-
-  function spawnParticle(initial) {
-    return {
-      x: initial ? Math.random() * nx : 1 + Math.random() * 3,
-      y: 2 + Math.random() * (ny - 4),
-      px: 0,
-      py: 0,
-    };
-  }
-
-  function initParticles() {
-    particles = [];
-    const count = 240;
-    for (let i = 0; i < count; ++i) {
-      const p = spawnParticle(true);
-      p.px = p.x;
-      p.py = p.y;
-      particles.push(p);
-    }
-  }
-
-  function sampleVelocity(vel, mask, x, y) {
-    const gx = Math.max(0, Math.min(nx - 1.001, x - 0.5));
-    const gy = Math.max(0, Math.min(ny - 1.001, y - 0.5));
-    const i0 = Math.floor(gx);
-    const j0 = Math.floor(gy);
-    const i1 = Math.min(nx - 1, i0 + 1);
-    const j1 = Math.min(ny - 1, j0 + 1);
-    const id00 = j0 * nx + i0;
-    const id10 = j0 * nx + i1;
-    const id01 = j1 * nx + i0;
-    const id11 = j1 * nx + i1;
-    if (mask[id00] || mask[id10] || mask[id01] || mask[id11]) return null;
-    const fx = gx - i0;
-    const fy = gy - j0;
-    const w00 = (1 - fx) * (1 - fy);
-    const w10 = fx * (1 - fy);
-    const w01 = (1 - fx) * fy;
-    const w11 = fx * fy;
-    const u = w00 * vel[2 * id00] + w10 * vel[2 * id10] +
-              w01 * vel[2 * id01] + w11 * vel[2 * id11];
-    const v = w00 * vel[2 * id00 + 1] + w10 * vel[2 * id10 + 1] +
-              w01 * vel[2 * id01 + 1] + w11 * vel[2 * id11 + 1];
-    return { u, v };
-  }
-
-  function updateParticles(vel, mask, steps, move) {
-    if (!particleCtx) return;
-    const w = particlesCanvas.width;
-    const h = particlesCanvas.height;
-    particleCtx.clearRect(0, 0, w, h);
-    if (particlesEnabled) {
-      particleCtx.strokeStyle = 'rgba(225, 246, 255, 0.55)';
-      particleCtx.fillStyle = 'rgba(225, 246, 255, 0.75)';
-      particleCtx.lineWidth = 1.1;
-      particleCtx.beginPath();
-      for (const p of particles) {
-        p.px = p.x;
-        p.py = p.y;
-        if (move) {
-          const s = sampleVelocity(vel, mask, p.x, p.y);
-          if (s) {
-            p.x += s.u * steps;
-            p.y += s.v * steps;
-          }
-          const cell = Math.max(0, Math.min(nx - 1, Math.floor(p.x))) +
-                       Math.max(0, Math.min(ny - 1, Math.floor(p.y))) * nx;
-          if (!Number.isFinite(p.x) || !Number.isFinite(p.y) ||
-              p.x >= nx - 1 || p.y <= 1.2 || p.y >= ny - 1.2 || mask[cell]) {
-            const q = spawnParticle(false);
-            p.x = q.x;
-            p.y = q.y;
-            p.px = p.x;
-            p.py = p.y;
-          }
-        }
-        const px = p.px / nx * w;
-        const py = (1 - p.py / ny) * h;
-        const x = p.x / nx * w;
-        const y = (1 - p.y / ny) * h;
-        if (move) {
-          particleCtx.moveTo(px, py);
-          particleCtx.lineTo(x, y);
-        } else {
-          particleCtx.moveTo(x + 0.6, y);
-          particleCtx.arc(x, y, 0.8, 0, Math.PI * 2);
-        }
-      }
-      particleCtx.stroke();
-      if (!move) particleCtx.fill();
-    }
-    // While dragging the solver is paused: show the target cylinder position.
-    if (dragging && dragTarget) {
-      const x = dragTarget.x / nx * w;
-      const y = (1 - dragTarget.y / ny) * h;
-      const rx = PARAMS.radius / nx * w;
-      const ry = PARAMS.radius / ny * h;
-      particleCtx.beginPath();
-      particleCtx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      particleCtx.fillStyle = 'rgba(88, 166, 255, 0.18)';
-      particleCtx.fill();
-      particleCtx.strokeStyle = 'rgba(126, 231, 135, 0.95)';
-      particleCtx.lineWidth = 2;
-      particleCtx.stroke();
-    }
-  }
-
   function pointerToSim(e) {
     const rect = canvas.getBoundingClientRect();
+    const { nx, ny } = solver;
     const x = (e.clientX - rect.left) / rect.width * nx;
     const y = ny - (e.clientY - rect.top) / rect.height * ny;
     return {
@@ -508,9 +149,9 @@ const VORT_LUT = (() => {
   }
 
   function clampCylinderTarget(x, y) {
+    const { nx, ny } = solver;
     const maxR = Math.min(nx, ny) * 0.25;
-    const r = Math.min(Math.max(PARAMS.radius, 1), maxR);
-    // Match Cylinder2DSim: keep at least one radius (min 4 cells) of clearance.
+    const r = Math.min(Math.max(solver.radius, 1), maxR);
     const margin = Math.max(r, 4);
     return {
       x: Math.min(Math.max(x, r + margin), nx - r - margin),
@@ -520,7 +161,7 @@ const VORT_LUT = (() => {
 
   function applyPendingCylinder() {
     if (!pendingCylinder || !ready || busy || dragging) return false;
-    Module._sim_set_cylinder(handle, pendingCylinder.x, pendingCylinder.y, PARAMS.radius);
+    solver.setCylinder(pendingCylinder.x, pendingCylinder.y, params.radius);
     pendingCylinder = null;
     return true;
   }
@@ -540,11 +181,11 @@ const VORT_LUT = (() => {
         running = false;
         busy = true;
         setOverlay(TEXT.resetting(0), 0, false);
-        Module._sim_set_cylinder(handle, PARAMS.cx, PARAMS.cy, PARAMS.radius);
-        Module._sim_reset(handle);
+        solver.setCylinder(params.cx, params.cy, params.radius);
+        solver.reset();
         pendingCylinder = null;
-        initParticles();
-        await warmup(preheatStepsFor(Module._sim_get_u_inlet(handle)), 'reset');
+        particles.reset(solver.nx, solver.ny);
+        await warmup(preheatStepsFor(solver.uInlet, solver.radius), 'reset');
         busy = false;
         running = wasRunning;
         updatePlayLabel();
@@ -559,22 +200,27 @@ const VORT_LUT = (() => {
     }
     if (speedRange) {
       speedRange.addEventListener('input', () => {
-        stepsPerFrame = Math.max(1, Math.min(12, parseInt(speedRange.value, 10) || 6));
+        stepsPerFrame = Math.max(1, Math.min(12, parseInt(speedRange.value, 10) || DEFAULT_DISPLAY.stepsPerFrame));
         if (speedVal) speedVal.textContent = String(stepsPerFrame);
       });
     }
     if (particlesToggle) {
-      particlesEnabled = particlesToggle.checked;
       particlesToggle.addEventListener('change', () => {
-        particlesEnabled = particlesToggle.checked;
-        if (!particlesEnabled && particleCtx && particlesCanvas) {
-          particleCtx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
-        }
+        particles.setEnabled(particlesToggle.checked);
       });
     }
 
+    if (vmaxRange) {
+      const applyVmax = () => {
+        speedMax = Math.max(0.001, parseFloat(vmaxRange.value) || DEFAULT_DISPLAY.speedMax);
+        if (vmaxVal) vmaxVal.textContent = speedMax.toFixed(3);
+      };
+      applyVmax();
+      vmaxRange.addEventListener('input', applyVmax);
+    }
+
     const onParamInput = () => {
-      if (!ready || !Module || !handle) return;
+      if (!ready || !solver) return;
       if (uRange && uVal) uVal.textContent = parseFloat(uRange.value).toFixed(3);
       if (tauRange && tauVal) tauVal.textContent = parseFloat(tauRange.value).toFixed(3);
       pendingParams = readParamSliders();
@@ -582,12 +228,11 @@ const VORT_LUT = (() => {
       paramTimer = setTimeout(applyFlowParams, 350);
     };
     const onParamChange = () => {
-      if (!ready || !Module || !handle) return;
+      if (!ready || !solver) return;
       if (!pendingParams) {
         const cur = readParamSliders();
-        const effU = Module._sim_get_u_inlet(handle);
-        const effTau = Module._sim_get_tau(handle);
-        if (Math.abs(cur.u - effU) < 1e-6 && Math.abs(cur.tau - effTau) < 1e-6) return;
+        if (Math.abs(cur.u - solver.uInlet) < 1e-6 &&
+            Math.abs(cur.tau - solver.tau) < 1e-6) return;
         pendingParams = cur;
       }
       clearTimeout(paramTimer);
@@ -635,7 +280,7 @@ const VORT_LUT = (() => {
     const chunk = 120;
     for (let done = 0; done < total; done += chunk) {
       const n = Math.min(chunk, total - done);
-      Module._sim_step(handle, n);
+      solver.step(n);
       const pct = Math.round((done + n) / total * 100);
       setOverlay(kind === 'reset' ? TEXT.resetting(pct) : TEXT.warming(pct), pct, false);
       await new Promise((r) => setTimeout(r, 0));
@@ -645,59 +290,60 @@ const VORT_LUT = (() => {
 
   function frame() {
     requestAnimationFrame(frame);
-    if (!ready) return;
+    if (!ready || !solver) return;
 
     let stepped = false;
     if (!busy) {
       if (applyPendingCylinder()) stepped = true;
       if (running && !dragging) {
         const t0 = performance.now();
-        Module._sim_step(handle, stepsPerFrame);
+        solver.step(stepsPerFrame);
         const dt = performance.now() - t0;
         if (dt > 0.2) {
-          const inst = (stepsPerFrame * OWNED) / (dt / 1000) / 1e6;
+          const cells = solver.nx * solver.ny;
+          const inst = (stepsPerFrame * cells) / (dt / 1000) / 1e6;
           smoothMlups = smoothMlups > 0 ? smoothMlups * 0.85 + inst * 0.15 : inst;
         }
         stepped = true;
       }
     }
 
-    const vel = velocityView();
-    const mask = maskView();
-    buildColorBuffer(vel, mask);
-    renderColorBuffer();
-    updateParticles(vel, mask, stepsPerFrame, running && !busy && !dragging && stepped);
+    const { nx, ny } = solver;
+    const vel = solver.velocityView();
+    const mask = solver.maskView();
+    renderer.render(vel, mask, {
+      nx,
+      ny,
+      mode,
+      speedMax,
+      vortMax: DEFAULT_DISPLAY.vortMax,
+    });
+    particles.render(vel, mask, {
+      nx,
+      ny,
+      steps: stepsPerFrame,
+      move: running && !busy && !dragging && stepped,
+      dragging,
+      dragTarget,
+      radius: solver.radius,
+    });
     updateStats(false);
   }
 
   async function init() {
     setOverlay(TEXT.loading, 0, false);
-    const wasmUrl = new URL('../assets/demo/cylinder2d/cylinder2d.js', import.meta.url).href;
-    const mod = await import(wasmUrl);
-    const createCylinder2DSim = mod.default;
-    if (typeof createCylinder2DSim !== 'function') {
-      throw new Error('module did not export createCylinder2DSim');
-    }
-    Module = await createCylinder2DSim({
-      print: (s) => console.log('[FreeLB]', s),
-      printErr: (s) => console.warn('[FreeLB]', s),
-    });
-    handle = Module._sim_create(
-      PARAMS.nx, PARAMS.ny, PARAMS.uInlet, PARAMS.tau,
-      PARAMS.cx, PARAMS.cy, PARAMS.radius
-    );
-    if (!handle) throw new Error('sim_create failed');
-    if (typeof Module._sim_get_center_x !== 'function') {
-      throw new Error('WASM build is missing cylinder getter API');
-    }
-    if (typeof Module._sim_reset_with_params !== 'function') {
-      throw new Error('WASM build is missing parameter API');
-    }
+    const wasmUrl = new URL(DEMO_ASSETS.wasmModule, import.meta.url).href;
+    const module = await loadSolverModule(wasmUrl);
+    solver = CylinderSolver.create(module, params);
     configureParamControls();
-    initRenderer();
-    initParticles();
+    renderer = new FieldRenderer(canvas);
+    renderer.resize(solver.nx, solver.ny);
+    renderer.init();
+    particles = new ParticleSystem(particlesCanvas);
+    particles.reset(solver.nx, solver.ny);
+    if (particlesToggle) particles.setEnabled(particlesToggle.checked);
     bindControls();
-    await warmup(preheatStepsFor(Module._sim_get_u_inlet(handle)), 'warmup');
+    await warmup(preheatStepsFor(solver.uInlet, solver.radius), 'warmup');
     ready = true;
     busy = false;
     running = true;

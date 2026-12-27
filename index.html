@@ -216,52 +216,7 @@
   </section>
 
   <!-- Live demo -->
-  <section class="section" id="demo">
-    <div class="section-inner">
-      <h2 class="section-title reveal">// Live demo</h2>
-      <p class="section-sub reveal">A real-time 2D cylinder wake solved in your browser by FreeLB — D2Q9 lattice Boltzmann, compiled to WebAssembly.</p>
-      <div class="demo-card reveal">
-        <div class="demo-stage" id="demo-stage">
-          <canvas id="demo-canvas" class="demo-canvas" width="800" height="320" aria-label="FreeLB 2D cylinder wake velocity field"></canvas>
-          <canvas id="demo-particles" class="demo-particles" width="800" height="320" aria-hidden="true"></canvas>
-          <div class="demo-overlay" id="demo-overlay">
-            <span id="demo-overlay-text">Loading FreeLB WASM...</span>
-            <div class="demo-progress"><span id="demo-overlay-bar"></span></div>
-          </div>
-        </div>
-        <div class="demo-toolbar">
-          <div class="demo-controls">
-            <button id="demo-play" class="demo-btn" type="button">Pause</button>
-            <button id="demo-reset" class="demo-btn" type="button">Reset</button>
-            <label class="demo-field">Mode
-              <select id="demo-mode" class="demo-select">
-                <option value="speed">Speed</option>
-                <option value="vorticity">Vorticity</option>
-              </select>
-            </label>
-            <label class="demo-field">Steps/frame
-              <input id="demo-speed" class="demo-range" type="range" min="1" max="12" value="6">
-              <span id="demo-speed-val">6</span>
-            </label>
-            <label class="demo-field">Inlet U
-              <input id="demo-u" class="demo-range" type="range" min="0.01" max="0.12" step="0.001" value="0.08">
-              <span id="demo-u-val">0.080</span>
-            </label>
-            <label class="demo-field">Tau τ
-              <input id="demo-tau" class="demo-range" type="range" min="0.51" max="2" step="0.001" value="0.55">
-              <span id="demo-tau-val">0.550</span>
-            </label>
-            <label class="demo-field">
-              <input id="demo-particles-toggle" class="demo-toggle" type="checkbox" checked> Particles
-            </label>
-          </div>
-          <div class="demo-stats" id="demo-stats">200×80 · D2Q9 · WASM</div>
-        </div>
-        <div class="demo-param-readout" id="demo-param-readout">U_inlet 0.080 · τ 0.550 · ν 0.0167 · Re 60.0</div>
-        <p class="demo-hint"><strong>Drag</strong> inside the flow to move the cylinder — the solver pauses while dragging and commits on release. Real-time D2Q9 LBM running locally in WebAssembly.</p>
-      </div>
-    </div>
-  </section>
+  <section class="section" id="demo"></section>
 
   <!-- Footer -->
   <footer class="footer">
