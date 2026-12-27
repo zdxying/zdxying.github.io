@@ -45,6 +45,30 @@ const I18N = {
   }, { passive: true });
 })();
 
+/* ---------- Demo 加载失败兜底提示 ---------- */
+(function demoFallback() {
+  function check() {
+    const section = document.getElementById('demo');
+    if (!section || section.children.length > 0) return;
+    const isFile = window.location.protocol === 'file:';
+    const title = LANG === 'zh' ? '// 在线演示' : '// Live demo';
+    const body = LANG === 'zh'
+      ? (isFile
+        ? '在线演示未能加载：你正在通过 <code>file://</code> 直接打开页面，浏览器会拦截 ES module 与 WebAssembly。请在站点目录下运行 <code>python3 -m http.server 8000</code>，然后访问 <code>http://localhost:8000/</code>。'
+        : '在线演示未能加载，请检查浏览器控制台中的错误信息。')
+      : (isFile
+        ? 'The live demo failed to load: the page is opened via <code>file://</code>, where browsers block ES modules and WebAssembly. Run <code>python3 -m http.server 8000</code> in this folder and open <code>http://localhost:8000/</code>.'
+        : 'The live demo failed to load. Check the browser console for details.');
+    section.innerHTML =
+      '<div class="section-inner">' +
+        '<h2 class="section-title">' + title + '</h2>' +
+        '<div class="projects-empty">' + body + '</div>' +
+      '</div>';
+  }
+  if (document.readyState === 'complete') check();
+  else window.addEventListener('load', check);
+})();
+
 /* ---------- 滚动淡入 ---------- */
 (function revealOnScroll() {
   const items = document.querySelectorAll('.reveal');
